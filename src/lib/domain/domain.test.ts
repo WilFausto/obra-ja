@@ -1,0 +1,66 @@
+import { describe, expect, it } from "vitest";
+import { availableJobActions, nextJobStatus } from "./job-status";
+import { describePrice, parseBRL, proposalSchema } from "./proposal";
+import { validateAnswers, type Question } from "./questionnaire";
+
+describe("andamento da contratação", () => {
+  it("segue o caminho feliz", () => {
+    expect(nextJobStatus("accepted", "schedule", "provider")).toBe("scheduled");
+    expect(nextJobStatus("scheduled", "start", "provider")).toBe("in_progress");
+    expect(nextJobStatus("in_progress", "mark_done", "provider")).toBe("provider_done");
+    expect(nextJobStatus("provider_done", "confirm_done", "client")).toBe("completed");
+  });
+
+  it("não deixa o cliente marcar como concluído nem o prestador confirmar", () => {
+    expect(nextJobStatus("in_progress", "mark_done", "client")).toBeNull();
+    expect(nextJobStatus("provider_done", "confirm_done", "provider")).toBeNull();
+  });
+
+  it("lista só as ações possíveis", () => {
+    expect(availableJobActions("provider_done", "client")).toEqual(["confirm_done", "dispute"]);
+    expect(availableJobActions("completed", "provider")).toEqual([]);
+  });
+});
+
+const questions: Question[] = [
+  { key: "ambiente", label: "Ambiente", type: "multi_choice", required: true, options: ["Banheiro", "Cozinha"] },
+  { key: "metragem", label: "Metragem", type: "number", required: true, minValue: 1, maxValue: 5000, unit: "m²" },
+  { key: "comprado", label: "Comprado?", type: "boolean", required: true },
+  { key: "obs", label: "Observações", type: "text", required: false },
+];
+
+describe("questionário guiado", () => {
+  it("aceita respostas válidas", () => {
+    const r = validateAnswers(questions, { ambiente: ["Banheiro"], metragem: 12.5, comprado: false });
+    expect(r.ok).toBe(true);
+  });
+
+  it("explica cada erro em português", () => {
+    const r = validateAnswers(questions, { ambiente: ["Sala"], metragem: 0, extra: 1 });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.errors.ambiente).toBe("Opção inválida");
+    expect(r.errors.metragem).toBe("O mínimo é 1");
+    expect(r.errors.comprado).toBe("Responda esta pergunta");
+    expect(r.errors._).toBe("Pergunta desconhecida");
+  });
+});
+
+describe("proposta", () => {
+  it("exige faixa coerente na estimativa", () => {
+    const bad = proposalSchema.safeParse({ kind: "estimate", amountCents: 5000, amountMaxCents: 1000 });
+    expect(bad.success).toBe(false);
+  });
+
+  it("descreve preços para comparação", () => {
+    const p = proposalSchema.parse({ kind: "estimate", amountCents: 100000, amountMaxCents: 150000 });
+    expect(describePrice(p).replace(/\s/g, " ")).toBe("R$ 1.000,00 a R$ 1.500,00");
+    expect(describePrice(proposalSchema.parse({ kind: "after_visit" }))).toBe("Preço após visita técnica");
+  });
+
+  it("converte valores digitados em centavos", () => {
+    expect(parseBRL("1.250,50")).toBe(125050);
+    expect(parseBRL("R$ 300")).toBe(30000);
+    expect(parseBRL("abc")).toBeNull();
+  });
+});
