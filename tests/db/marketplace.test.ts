@@ -257,3 +257,111 @@ describe("contratação, andamento e avaliações", () => {
     ).rejects.toThrow(/duplicate key/);
   });
 });
+
+describe("criação de solicitação com respostas", () => {
+  async function typeId() {
+    const rows = await t.admin<{ id: string }>(
+      "select id from public.service_types where slug = 'instalacao-revestimento'",
+    );
+    return rows[0].id;
+  }
+  const answers = {
+    ambiente: ["Banheiro"],
+    metragem: 8,
+    local_preparado: true,
+    revestimento_comprado: false,
+    remover_antigo: true,
+  };
+
+  it("cria a solicitação e as respostas numa transação", async () => {
+    const rows = await t.as<{ id: string }>(
+      ids.client,
+      "select public.create_service_request($1, 'Banheiro novo', $2, $3::jsonb, 'Detalhes', 'Centro') as id",
+      [await typeId(), await cityId("Itajaí"), JSON.stringify(answers)],
+    );
+    const saved = await t.admin<{ n: number }>(
+      "select count(*)::int as n from public.request_answers where request_id = $1",
+      [rows[0].id],
+    );
+    expect(saved[0].n).toBe(5);
+  });
+
+  it("recusa pergunta obrigatória sem resposta e não deixa nada pela metade", async () => {
+    const before = await t.admin<{ n: number }>("select count(*)::int as n from public.service_requests");
+    const partial: Partial<typeof answers> = { ...answers };
+    delete partial.metragem;
+    await expect(
+      t.as(ids.client, "select public.create_service_request($1, 'Banheiro novo', $2, $3::jsonb)", [
+        await typeId(),
+        await cityId("Itajaí"),
+        JSON.stringify(partial),
+      ]),
+    ).rejects.toThrow(/obrigatória sem resposta: metragem/);
+    const after = await t.admin<{ n: number }>("select count(*)::int as n from public.service_requests");
+    expect(after[0].n).toBe(before[0].n);
+  });
+
+  it("recusa pergunta que não existe no questionário", async () => {
+    await expect(
+      t.as(ids.client, "select public.create_service_request($1, 'Banheiro novo', $2, $3::jsonb)", [
+        await typeId(),
+        await cityId("Itajaí"),
+        JSON.stringify({ ...answers, inventada: 1 }),
+      ]),
+    ).rejects.toThrow(/desconhecida: inventada/);
+  });
+
+  it("visitante sem login não consegue publicar", async () => {
+    await expect(
+      t.as(null, "select public.create_service_request($1, 'Banheiro novo', $2, $3::jsonb)", [
+        await typeId(),
+        await cityId("Itajaí"),
+        JSON.stringify(answers),
+      ]),
+    ).rejects.toThrow(/permission denied|entrar/);
+  });
+});
+
+describe("cadastro do prestador", () => {
+  it("salva perfil, especialidades, cidades e telefone de uma vez", async () => {
+    const u = await t.createUser("Novo Profissional", "");
+    const spec = await t.admin<{ id: string }>("select id from public.specialties where slug in ('pintor', 'eletricista')");
+    await t.as(
+      u,
+      "select public.save_provider_profile('pj', 'Pinturas Silva', 'Bio', '{empreitada,diaria}', $1::uuid[], $2::uuid[], '(47) 99999-1234')",
+      [spec.map((s) => s.id), [await cityId("Itajaí")]],
+    );
+    const p = await t.admin<{ person_type: string; pricing_models: string; phone: string }>(
+      "select pp.person_type, pp.pricing_models::text, pr.phone from public.provider_profiles pp join public.profiles pr on pr.id = pp.user_id where pp.user_id = $1",
+      [u],
+    );
+    expect(p[0]).toEqual({ person_type: "pj", pricing_models: "{empreitada,diaria}", phone: "+5547999991234" });
+
+    // Editar removendo uma especialidade
+    await t.as(
+      u,
+      "select public.save_provider_profile('pj', 'Pinturas Silva', 'Bio', '{empreitada}', $1::uuid[], $2::uuid[], '47999991234')",
+      [[spec[0].id], [await cityId("Itajaí")]],
+    );
+    const specs = await t.admin<{ n: number }>(
+      "select count(*)::int as n from public.provider_specialties where provider_id = $1",
+      [u],
+    );
+    expect(specs[0].n).toBe(1);
+    const roles = await t.admin<{ role: string }>("select role from public.user_roles where user_id = $1 order by role", [u]);
+    expect(roles.map((r) => r.role)).toEqual(["client", "provider"]);
+  });
+
+  it("recusa telefone inválido sem salvar nada", async () => {
+    const u = await t.createUser("Outro", "");
+    const spec = await t.admin<{ id: string }>("select id from public.specialties where slug = 'pintor'");
+    await expect(
+      t.as(u, "select public.save_provider_profile('pf', null, null, '{orcamento}', $1::uuid[], $2::uuid[], '123')", [
+        [spec[0].id],
+        [await cityId("Itajaí")],
+      ]),
+    ).rejects.toThrow(/Telefone inválido/);
+    const pp = await t.admin("select 1 from public.provider_profiles where user_id = $1", [u]);
+    expect(pp).toHaveLength(0);
+  });
+});
