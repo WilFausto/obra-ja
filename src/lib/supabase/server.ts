@@ -8,8 +8,9 @@ import { supabaseEnv } from "./env";
  * Usa a sessão do usuário (cookies) e continua sujeito ao RLS.
  */
 export async function createClient() {
-  const { url, anonKey } = supabaseEnv();
+  // cookies() primeiro: no prerender ele interrompe aqui, antes de exigir as variáveis.
   const cookieStore = await cookies();
+  const { url, anonKey } = supabaseEnv();
   return createServerClient(url, anonKey, {
     cookies: {
       getAll: () => cookieStore.getAll(),

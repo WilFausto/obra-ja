@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { availableJobActions, nextJobStatus } from "./job-status";
+import { isValidBrazilPhone } from "./provider";
 import { describePrice, parseBRL, proposalSchema } from "./proposal";
 import { validateAnswers, type Question } from "./questionnaire";
 
@@ -62,5 +63,14 @@ describe("proposta", () => {
     expect(parseBRL("1.250,50")).toBe(125050);
     expect(parseBRL("R$ 300")).toBe(30000);
     expect(parseBRL("abc")).toBeNull();
+  });
+});
+
+describe("telefone", () => {
+  it("aceita celular e fixo com DDD, com ou sem +55", () => {
+    expect(isValidBrazilPhone("(47) 99999-1234")).toBe(true);
+    expect(isValidBrazilPhone("+55 47 3344-5566")).toBe(true);
+    expect(isValidBrazilPhone("99999-1234")).toBe(false);
+    expect(isValidBrazilPhone("123")).toBe(false);
   });
 });
