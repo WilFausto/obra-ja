@@ -12,19 +12,22 @@ interface Props {
   serviceName: string;
   questions: (Question & { id: string; helpText: string | null })[];
   cities: City[];
+  /** Convite direto: o pedido vai só para este profissional. */
+  invitedProviderId?: string;
+  defaultCityId?: string;
 }
 
 type Answers = Record<string, unknown>;
 
 const draftKey = (slug: string) => `rascunho-solicitacao:${slug}`;
 
-export function RequestForm({ serviceSlug, serviceName, questions, cities }: Props) {
+export function RequestForm({ serviceSlug, serviceName, questions, cities, invitedProviderId, defaultCityId }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [answers, setAnswers] = useState<Answers>({});
   const [title, setTitle] = useState(serviceName);
   const [description, setDescription] = useState("");
-  const [cityId, setCityId] = useState("");
+  const [cityId, setCityId] = useState(defaultCityId ?? "");
   const [neighborhood, setNeighborhood] = useState("");
   const [desiredStart, setDesiredStart] = useState("");
   const [answerErrors, setAnswerErrors] = useState<AnswerErrors>({});
@@ -41,14 +44,14 @@ export function RequestForm({ serviceSlug, serviceName, questions, cities }: Pro
       setAnswers(d.answers ?? {});
       setTitle(d.title ?? serviceName);
       setDescription(d.description ?? "");
-      setCityId(d.cityId ?? "");
+      setCityId(d.cityId || defaultCityId || "");
       setNeighborhood(d.neighborhood ?? "");
       setDesiredStart(d.desiredStart ?? "");
       /* eslint-enable react-hooks/set-state-in-effect */
     } catch {
       localStorage.removeItem(draftKey(serviceSlug));
     }
-  }, [serviceSlug, serviceName]);
+  }, [serviceSlug, serviceName, defaultCityId]);
 
   const setAnswer = (key: string, value: unknown) => {
     setAnswers((prev) => {
@@ -75,14 +78,15 @@ export function RequestForm({ serviceSlug, serviceName, questions, cities }: Pro
       return;
     }
 
-    const payload: RequestPayload = { title, description, cityId, neighborhood, desiredStart, answers };
+    const payload: RequestPayload = { title, description, cityId, neighborhood, desiredStart, answers, invitedProviderId };
     startTransition(async () => {
       const result = await createRequest(serviceSlug, payload);
       // Sucesso redireciona no servidor; aqui só chegam os outros casos.
       if (!result) return;
       if (result.status === "login") {
         localStorage.setItem(draftKey(serviceSlug), JSON.stringify(payload));
-        router.push(`/entrar?next=${encodeURIComponent(`/solicitar/${serviceSlug}`)}&motivo=publicar`);
+        const back = `/solicitar/${serviceSlug}${invitedProviderId ? `?para=${invitedProviderId}` : ""}`;
+        router.push(`/entrar?next=${encodeURIComponent(back)}&motivo=publicar`);
         return;
       }
       if (result.status === "invalid") {
@@ -179,7 +183,7 @@ export function RequestForm({ serviceSlug, serviceName, questions, cities }: Pro
       ) : null}
 
       <button type="submit" className={btnPrimary} disabled={pending}>
-        {pending ? "Publicando…" : "Publicar e receber propostas"}
+        {pending ? "Enviando…" : invitedProviderId ? "Enviar pedido de orçamento" : "Publicar e receber propostas"}
       </button>
       <p className="text-center text-sm text-zinc-500">
         Publicar é gratuito e você não é obrigado a contratar ninguém.

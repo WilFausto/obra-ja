@@ -13,6 +13,7 @@ const payloadSchema = z.object({
   neighborhood: z.string().trim().max(120).optional(),
   desiredStart: z.union([z.iso.date(), z.literal("")]).optional(),
   answers: z.record(z.string(), z.unknown()),
+  invitedProviderId: z.uuid().optional(),
 });
 
 export type RequestPayload = z.input<typeof payloadSchema>;
@@ -55,7 +56,11 @@ export async function createRequest(serviceSlug: string, payload: RequestPayload
     p_description: p.description || null,
     p_neighborhood: p.neighborhood || null,
     p_desired_start: p.desiredStart || null,
+    p_invited_provider_id: p.invitedProviderId ?? null,
   });
+  if (error?.message.includes("não atende este serviço")) {
+    return { status: "error", message: "Este profissional não atende este serviço. Volte e escolha outro." };
+  }
   if (error || !requestId) {
     console.error("create_service_request falhou", error);
     return { status: "error", message: "Não foi possível publicar agora. Tente de novo em instantes." };
