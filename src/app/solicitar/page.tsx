@@ -13,6 +13,13 @@ export default function SolicitarPage() {
       <div>
         <h1 className="text-2xl font-bold sm:text-3xl">Qual serviço você precisa?</h1>
         <p className="mt-1 text-zinc-600">Escolha o mais próximo. Na próxima tela você explica os detalhes.</p>
+        <p className="mt-1 text-zinc-600">
+          Prefere escolher quem vai fazer?{" "}
+          <Link href="/profissionais" className="font-medium text-teal-800 underline">
+            Veja os profissionais da região
+          </Link>
+          .
+        </p>
       </div>
       <Suspense fallback={<p className="text-zinc-500">Carregando serviços…</p>}>
         <ServiceList />

@@ -7,9 +7,14 @@ export function Header() {
   return (
     <header className="border-b border-zinc-200 bg-white">
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
-        <Link href="/" className="text-lg font-bold tracking-tight text-teal-800">
-          Obra Já
-        </Link>
+        <div className="flex items-center gap-5">
+          <Link href="/" className="text-lg font-bold tracking-tight text-teal-800">
+            Obra Já
+          </Link>
+          <Link href="/profissionais" className="text-sm font-medium text-zinc-700 hover:text-teal-800 hover:underline">
+            Profissionais
+          </Link>
+        </div>
         <Suspense fallback={<span className="h-5 w-16" aria-hidden />}>
           <UserArea />
         </Suspense>

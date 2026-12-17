@@ -13,6 +13,20 @@ insert into public.cities (name, state) values
   ('Gaspar', 'SC'), ('Blumenau', 'SC')
 on conflict (name, state) do nothing;
 
+-- Centro aproximado (lat/lon) de cada cidade.
+update public.cities c
+set center = extensions.st_setsrid(extensions.st_makepoint(v.lon, v.lat), 4326)::extensions.geography
+from (values
+  ('Itajaí', -26.9078, -48.6619), ('Navegantes', -26.8989, -48.6542),
+  ('Balneário Camboriú', -26.9906, -48.6348), ('Camboriú', -27.0254, -48.6545),
+  ('Itapema', -27.0896, -48.6110), ('Porto Belo', -27.1586, -48.5530),
+  ('Bombinhas', -27.1382, -48.5146), ('Penha', -26.7696, -48.6459),
+  ('Balneário Piçarras', -26.7639, -48.6717), ('Luiz Alves', -26.7151, -48.9322),
+  ('Ilhota', -26.9023, -48.8251), ('Brusque', -27.0977, -48.9107),
+  ('Gaspar', -26.9336, -48.9588), ('Blumenau', -26.9194, -49.0661)
+) as v(name, lat, lon)
+where c.name = v.name and c.state = 'SC' and c.center is null;
+
 do $seed$
 declare
   catalog jsonb := $json$

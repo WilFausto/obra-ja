@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { providerProfileSchema, type ProviderProfileInput } from "@/lib/domain/provider";
 import { createClient } from "@/lib/supabase/server";
@@ -39,6 +39,7 @@ export async function saveProviderProfile(input: ProviderProfileInput): Promise<
     return { ok: false, errors: {}, message: "Não foi possível salvar agora. Tente de novo." };
   }
 
+  updateTag("providers");
   revalidatePath("/profissional/painel");
   redirect("/profissional/painel");
 }
@@ -57,5 +58,6 @@ export async function setAvailability(formData: FormData) {
     .update({ availability: value })
     .eq("user_id", user.id);
   if (error) console.error("Falha ao mudar disponibilidade", error);
+  updateTag("providers");
   revalidatePath("/profissional/painel");
 }

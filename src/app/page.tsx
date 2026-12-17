@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { card } from "@/components/ui";
+import { btnSecondary, card } from "@/components/ui";
 
 const STEPS = [
   {
     title: "Descreva o serviço",
-    text: "Responda perguntas simples sobre o que precisa ser feito: ambiente, medidas, material.",
+    text: "Responda perguntas simples sobre o que precisa ser feito: ambiente, medidas, material. Mande para todos da região ou para um profissional que você escolheu.",
   },
   {
     title: "Receba propostas",
@@ -34,17 +34,33 @@ export default function Home() {
           href="/solicitar"
           className="group flex flex-col gap-2 rounded-2xl bg-teal-700 p-6 text-white shadow-sm transition hover:bg-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
         >
-          <span className="text-xl font-semibold">Preciso contratar um serviço</span>
-          <span className="text-teal-50">Encontre profissionais, publique sua solicitação e receba orçamentos.</span>
-          <span className="mt-2 font-semibold underline-offset-4 group-hover:underline">Começar →</span>
+          <span className="text-sm font-semibold uppercase tracking-wide text-teal-100">Mais rápido</span>
+          <span className="text-xl font-semibold">Descreva o serviço e receba orçamentos</span>
+          <span className="text-teal-50">
+            Responda algumas perguntas e os profissionais disponíveis da sua região mandam propostas.
+          </span>
+          <span className="mt-2 font-semibold underline-offset-4 group-hover:underline">Pedir orçamentos →</span>
         </Link>
         <Link
-          href="/profissional"
+          href="/profissionais"
           className="group flex flex-col gap-2 rounded-2xl border-2 border-teal-700 bg-white p-6 text-teal-900 shadow-sm transition hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
         >
-          <span className="text-xl font-semibold">Sou profissional</span>
-          <span className="text-zinc-700">Cadastre-se de graça, divulgue seu trabalho e receba pedidos da sua região.</span>
-          <span className="mt-2 font-semibold underline-offset-4 group-hover:underline">Quero me cadastrar →</span>
+          <span className="text-sm font-semibold uppercase tracking-wide text-teal-700">Você escolhe</span>
+          <span className="text-xl font-semibold">Encontre um profissional</span>
+          <span className="text-zinc-700">
+            Busque por serviço e cidade, veja avaliações e quem está disponível, e peça orçamento direto.
+          </span>
+          <span className="mt-2 font-semibold underline-offset-4 group-hover:underline">Ver profissionais →</span>
+        </Link>
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-2xl bg-zinc-100 p-6 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-semibold">É profissional de obra ou manutenção?</h2>
+          <p className="text-zinc-700">Cadastre-se de graça, divulgue seu trabalho e receba pedidos da sua região.</p>
+        </div>
+        <Link href="/profissional" className={`${btnSecondary} shrink-0`}>
+          Sou profissional
         </Link>
       </section>
 
