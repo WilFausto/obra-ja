@@ -74,3 +74,24 @@ describe("telefone", () => {
     expect(isValidBrazilPhone("123")).toBe(false);
   });
 });
+
+describe("formulário de proposta", () => {
+  const base = { amount: "", amountMax: "", includesMaterial: false, estimatedDays: "", conditions: "" };
+  it("converte valor fechado em centavos", async () => {
+    const { toProposal } = await import("./proposal");
+    const r = toProposal({ ...base, kind: "fixed", amount: "1.250,50", estimatedDays: "3" });
+    expect(r.ok && r.data).toMatchObject({ kind: "fixed", amountCents: 125050, estimatedDays: 3 });
+  });
+  it("aponta o campo certo quando a faixa está invertida ou vazia", async () => {
+    const { toProposal } = await import("./proposal");
+    const inverted = toProposal({ ...base, kind: "estimate", amount: "2000", amountMax: "1000" });
+    expect(!inverted.ok && inverted.errors.amountMax).toMatch(/máximo/);
+    const empty = toProposal({ ...base, kind: "fixed" });
+    expect(!empty.ok && empty.errors.amount).toBeTruthy();
+  });
+  it("visita técnica não pede valor", async () => {
+    const { toProposal } = await import("./proposal");
+    const r = toProposal({ ...base, kind: "after_visit", amount: "abc" });
+    expect(r.ok && r.data.kind).toBe("after_visit");
+  });
+});

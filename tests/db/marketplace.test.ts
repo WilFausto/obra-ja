@@ -365,3 +365,46 @@ describe("cadastro do prestador", () => {
     expect(pp).toHaveLength(0);
   });
 });
+
+describe("aceite com contato do cliente", () => {
+  it("exige o WhatsApp de quem entrou só com e-mail e não aceita sem ele", async () => {
+    const client = await t.createUser("", "");
+    const req = await publishRequest(client, { city: "Navegantes" });
+    const proposal = await sendProposal(ids.second, req);
+
+    await expect(
+      t.as(client, "select public.accept_proposal_with_contact($1)", [proposal]),
+    ).rejects.toThrow(/WhatsApp/);
+    await expect(
+      t.as(client, "select public.accept_proposal_with_contact($1, 'Maria', '123')", [proposal]),
+    ).rejects.toThrow(/Telefone inválido/);
+    const still = await t.admin<{ status: string; name: string }>(
+      `select p.status, pr.full_name as name from public.proposals p, public.profiles pr
+       where p.id = $1 and pr.id = $2`,
+      [proposal, client],
+    );
+    expect(still[0]).toEqual({ status: "sent", name: "" });
+
+    const [{ job }] = await t.as<{ job: string }>(
+      client,
+      "select public.accept_proposal_with_contact($1, 'Maria Souza', '(47) 98888-7777') as job",
+      [proposal],
+    );
+    const contact = await t.as<{ full_name: string; phone: string }>(
+      ids.second,
+      "select full_name, phone from public.get_counterpart_contact($1)",
+      [job],
+    );
+    expect(contact[0]).toEqual({ full_name: "Maria Souza", phone: "+5547988887777" });
+    const forClient = await t.as<{ phone: string }>(client, "select phone from public.get_counterpart_contact($1)", [job]);
+    expect(forClient[0].phone).toBe("+5547900000005");
+  });
+
+  it("outra pessoa não consegue aceitar pela função nova", async () => {
+    const req = await publishRequest(ids.client, { city: "Navegantes" });
+    const proposal = await sendProposal(ids.available, req);
+    await expect(
+      t.as(ids.second, "select public.accept_proposal_with_contact($1, null, '47999990000')", [proposal]),
+    ).rejects.toThrow(/cliente/);
+  });
+});
