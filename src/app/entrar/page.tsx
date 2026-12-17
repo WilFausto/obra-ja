@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { card } from "@/components/ui";
 import { safeNext } from "@/lib/data/session";
 import { LoginForm } from "./login-form";
+import { Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Entrar" };
 
@@ -13,14 +14,14 @@ const REASONS: Record<string, string> = {
 
 export default function EntrarPage({ searchParams }: PageProps<"/entrar">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-4 py-10">
-      <h1 className="text-2xl font-bold">Entrar ou criar conta</h1>
-      <div className={card}>
+    <Page>
+      <PageHeader title="Entrar ou criar conta" description="Enviamos um código para o seu e-mail. Não precisa de senha." />
+      <div className={`${card} w-full max-w-md`}>
         <Suspense fallback={null}>
           <Form searchParams={searchParams} />
         </Suspense>
       </div>
-    </main>
+    </Page>
   );
 }
 

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { btnPrimary, card } from "@/components/ui";
+import { btnPrimary, card, cardGrid, cardLink } from "@/components/ui";
 import { requireUser } from "@/lib/data/session";
 import { createClient } from "@/lib/supabase/server";
+import { Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Meus pedidos" };
 
@@ -16,12 +17,12 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default function MeusPedidosPage() {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
-      <h1 className="text-2xl font-bold sm:text-3xl">Meus pedidos</h1>
+    <Page>
+      <PageHeader title="Meus pedidos" description="Acompanhe as propostas e o contato dos profissionais que você escolheu." />
       <Suspense fallback={<p className="text-zinc-500">Carregando…</p>}>
         <Lista />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 
@@ -49,13 +50,13 @@ async function Lista() {
   }
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className={cardGrid}>
       {requests.map((r) => {
         const active = (r.proposals ?? []).filter((p) => p.status === "sent" || p.status === "accepted").length;
         const [y, m, d] = r.created_at.slice(0, 10).split("-");
         return (
           <li key={r.id}>
-            <Link href={`/pedidos/${r.id}`} className={`${card} flex flex-col gap-1 transition hover:border-teal-700`}>
+            <Link href={`/pedidos/${r.id}`} className={cardLink}>
               <span className="text-sm font-medium text-teal-700">{one(r.service_types)?.name}</span>
               <span className="text-lg font-semibold">{r.title}</span>
               <span className="text-sm text-zinc-600">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ClearDrafts } from "@/components/clear-drafts";
-import { btnPrimary, btnSecondary, card } from "@/components/ui";
+import { btnPrimary, btnSecondary, card, pill } from "@/components/ui";
 import { requireUser, type CurrentUser } from "@/lib/data/session";
 import { JOB_STATUS_LABEL } from "@/lib/domain/job-status";
 import { describePrice, proposalSchema } from "@/lib/domain/proposal";
@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AcceptButton } from "./accept-form";
 import { declineRequest, withdrawProposal } from "./actions";
 import { ProposalForm } from "./proposal-form";
+import { Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -26,11 +27,11 @@ const one = <T,>(v: T | T[] | null | undefined): T | undefined => (Array.isArray
 
 export default function PedidoPage({ params }: PageProps<"/pedidos/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
+    <Page narrow>
       <Suspense fallback={<p className="text-zinc-500">Carregando pedido…</p>}>
         <Pedido params={params} />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 
@@ -80,22 +81,14 @@ async function Pedido({ params }: { params: PageProps<"/pedidos/[id]">["params"]
   return (
     <>
       {isClient ? <ClearDrafts /> : null}
-      <div className="flex flex-col gap-1">
-        {!isClient ? (
-          <Link href="/profissional/painel" className="mb-2 text-sm text-teal-800 hover:underline">
-            ← Voltar ao painel
-          </Link>
-        ) : null}
-        <p className="text-sm font-medium text-teal-700">{one(request.service_types)?.name}</p>
-        <h1 className="text-2xl font-bold sm:text-3xl">{request.title}</h1>
-        <p className="text-zinc-600">
-          {one(request.cities)?.name}
-          {request.neighborhood ? `, ${request.neighborhood}` : ""} · publicado em {formatDate(request.created_at)}
-        </p>
-        <p className="mt-2 inline-flex w-fit rounded-full bg-teal-50 px-3 py-1 text-sm font-semibold text-teal-800">
-          {STATUS_LABEL[request.status] ?? request.status}
-        </p>
-      </div>
+      <PageHeader
+        back={isClient ? { href: "/pedidos", label: "Meus pedidos" } : { href: "/profissional/painel", label: "Voltar ao painel" }}
+        eyebrow={one(request.service_types)?.name}
+        title={request.title}
+        description={`${one(request.cities)?.name ?? ""}${request.neighborhood ? `, ${request.neighborhood}` : ""} · publicado em ${formatDate(request.created_at)}`}
+      >
+        <span className={`${pill} bg-teal-50 font-semibold text-teal-800`}>{STATUS_LABEL[request.status] ?? request.status}</span>
+      </PageHeader>
 
       {isClient ? (
         <ClientSide supabase={supabase} requestId={id} status={request.status} />
@@ -129,11 +122,6 @@ async function Pedido({ params }: { params: PageProps<"/pedidos/[id]">["params"]
         </dl>
       </section>
 
-      {isClient ? (
-        <Link href="/pedidos" className="text-center text-teal-800 hover:underline">
-          Ver todos os meus pedidos
-        </Link>
-      ) : null}
     </>
   );
 }

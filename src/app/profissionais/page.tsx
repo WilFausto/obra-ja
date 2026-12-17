@@ -3,7 +3,8 @@ import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { AvailabilityBadge, formatRating, VerifiedBadge } from "@/components/provider-badges";
-import { btnPrimary, btnSecondary, card, input, label } from "@/components/ui";
+import { HireModeTabs, Page, PageHeader } from "@/components/page";
+import { btnPrimary, btnSecondary, card, cardGrid, cardLink, input, label } from "@/components/ui";
 import { getCatalog, getCities } from "@/lib/data/catalog";
 import { PAGE_SIZE, searchProviders } from "@/lib/data/providers";
 import { PRICING_MODELS } from "@/lib/domain/provider";
@@ -16,17 +17,19 @@ const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v
 
 export default function ProfissionaisPage({ searchParams }: PageProps<"/profissionais">) {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
-      <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Encontre um profissional</h1>
-        <p className="mt-1 text-zinc-600">
-          Escolha o serviço e a cidade. Veja avaliações e peça um orçamento direto para quem você preferir.
-        </p>
-      </div>
+    <Page>
+      <PageHeader
+        title="Encontre um profissional"
+        description="Filtre por serviço e cidade, veja avaliações e peça orçamento direto para quem você preferir."
+      >
+        <div className="mt-2">
+          <HireModeTabs current="profissionais" />
+        </div>
+      </PageHeader>
       <Suspense fallback={<p className="text-zinc-500">Carregando profissionais…</p>}>
         <Search searchParams={searchParams} />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 
@@ -97,10 +100,7 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
             ))}
           </select>
         </div>
-        <button type="submit" className={btnPrimary}>
-          Buscar
-        </button>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 sm:col-span-3">
+        <div className="flex flex-wrap gap-x-6 gap-y-2 sm:order-last sm:col-span-3">
           <label className="inline-flex min-h-10 items-center gap-2 text-base">
             <input type="checkbox" name="disponivel" value="1" defaultChecked={onlyAvailable} className="size-5 accent-teal-700" />
             Só quem está disponível
@@ -110,6 +110,9 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
             Só verificados
           </label>
         </div>
+        <button type="submit" className={btnPrimary}>
+          Buscar
+        </button>
       </Form>
 
       <p className="text-zinc-600" aria-live="polite">
@@ -121,12 +124,12 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
       </p>
 
       {items.length > 0 ? (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className={cardGrid}>
           {items.map((p) => (
             <li key={p.id}>
               <Link
                 href={`/profissionais/${p.id}`}
-                className={`${card} flex h-full flex-col gap-3 transition hover:border-teal-700 focus-visible:outline-2 focus-visible:outline-teal-700`}
+                className={cardLink}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -136,11 +139,11 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
                   {p.verified ? <VerifiedBadge /> : null}
                 </div>
                 <p className="text-sm font-medium text-teal-800">{p.specialties.join(" · ")}</p>
-                <div className="flex flex-wrap items-center gap-2 text-sm text-zinc-700">
-                  <AvailabilityBadge availability={p.availability} note={p.availabilityNote} />
-                  <span>{formatRating(p.ratingAvg, p.ratingCount)}</span>
-                  {p.jobsCompleted > 0 ? <span>· {p.jobsCompleted} serviços feitos</span> : null}
-                </div>
+                <AvailabilityBadge availability={p.availability} note={p.availabilityNote} />
+                <p className="text-sm text-zinc-700">
+                  {formatRating(p.ratingAvg, p.ratingCount)}
+                  {p.jobsCompleted > 0 ? ` · ${p.jobsCompleted} serviços feitos` : ""}
+                </p>
                 {p.bio ? <p className="line-clamp-3 text-zinc-600">{p.bio}</p> : null}
                 <p className="mt-auto text-sm text-zinc-500">
                   {[p.baseCity, p.pricingModels.map((m) => PRICING_MODELS.find((x) => x.value === m)?.label).join(", ")]
