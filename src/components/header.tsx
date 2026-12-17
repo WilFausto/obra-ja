@@ -34,9 +34,12 @@ async function UserArea() {
   }
   return (
     <nav className="flex items-center gap-4 text-sm">
+      <Link href="/pedidos" className="font-medium text-teal-800 hover:underline">
+        Meus pedidos
+      </Link>
       {user.isProvider ? (
         <Link href="/profissional/painel" className="font-medium text-teal-800 hover:underline">
-          Painel do profissional
+          Painel
         </Link>
       ) : null}
       <span className="hidden text-zinc-600 sm:inline">{user.fullName || "Minha conta"}</span>
