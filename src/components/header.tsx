@@ -1,54 +1,73 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { getCurrentUser } from "@/lib/data/session";
 import { signOut } from "@/app/entrar/actions";
+import { getCurrentUser } from "@/lib/data/session";
+import { Icon } from "./icons";
+import { BottomNav, BottomNavStatic, TopNav, TopNavStatic } from "./nav";
 import { container } from "./page";
+
+const accountLink =
+  "inline-flex min-h-touch items-center gap-2 rounded-control px-3 font-semibold transition-colors";
 
 export function Header() {
   return (
-    <header className="border-b border-zinc-200 bg-white">
-      <div className={`${container} flex h-14 items-center justify-between`}>
-        <div className="flex items-center gap-5">
-          <Link href="/" className="text-lg font-bold tracking-tight text-teal-800">
-            Obra Já
-          </Link>
-          <Link href="/profissionais" className="text-sm font-medium text-zinc-700 hover:text-teal-800 hover:underline">
-            Profissionais
-          </Link>
-        </div>
-        <Suspense fallback={<span className="h-5 w-16" aria-hidden />}>
-          <UserArea />
+    <header className="border-b border-line bg-surface">
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-control focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold"
+      >
+        Pular para o conteúdo
+      </a>
+      <div className={`${container} flex h-16 items-center justify-between gap-4`}>
+        <Link
+          href="/"
+          className="inline-flex min-h-touch items-center text-title font-bold tracking-tight text-brand-800"
+        >
+          Obra Já
+        </Link>
+        <Suspense fallback={<TopNavStatic />}>
+          <TopArea />
         </Suspense>
       </div>
     </header>
   );
 }
 
-async function UserArea() {
+async function TopArea() {
   const user = await getCurrentUser();
-  if (!user) {
-    return (
-      <Link href="/entrar" className="text-sm font-medium text-teal-800 hover:underline">
-        Entrar
-      </Link>
-    );
-  }
   return (
-    <nav className="flex items-center gap-4 text-sm">
-      <Link href="/pedidos" className="font-medium text-teal-800 hover:underline">
-        Meus pedidos
-      </Link>
-      {user.isProvider ? (
-        <Link href="/profissional/painel" className="font-medium text-teal-800 hover:underline">
-          Painel
+    <div className="flex items-center gap-1">
+      <TopNav user={user ? { isProvider: user.isProvider } : null} />
+      {user ? (
+        <>
+          <span className="hidden max-w-40 truncate px-3 text-ink-muted xl:inline">{user.fullName || "Minha conta"}</span>
+          <form action={signOut}>
+            <button type="submit" className={`${accountLink} text-ink-soft hover:bg-surface-muted hover:text-ink`}>
+              <Icon name="log-out" className="size-5" />
+              Sair
+            </button>
+          </form>
+        </>
+      ) : (
+        <Link href="/entrar" className={`${accountLink} text-brand-800 hover:bg-brand-50`}>
+          <Icon name="log-in" className="size-5" />
+          Entrar
         </Link>
-      ) : null}
-      <span className="hidden text-zinc-600 sm:inline">{user.fullName || "Minha conta"}</span>
-      <form action={signOut}>
-        <button type="submit" className="text-zinc-600 hover:text-zinc-900 hover:underline">
-          Sair
-        </button>
-      </form>
-    </nav>
+      )}
+    </div>
   );
+}
+
+/** Barra de navegação fixa do celular (fica no fim do <body>). */
+export function MobileNav() {
+  return (
+    <Suspense fallback={<BottomNavStatic />}>
+      <MobileNavWithUser />
+    </Suspense>
+  );
+}
+
+async function MobileNavWithUser() {
+  const user = await getCurrentUser();
+  return <BottomNav user={user ? { isProvider: user.isProvider } : null} />;
 }

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { HireModeTabs, Page, PageHeader, SectionTitle } from "@/components/page";
-import { cardGrid, cardLink } from "@/components/ui";
+import { HireModeTabs, Loading, Page, PageHeader, SectionTitle } from "@/components/page";
+import { Icon } from "@/components/icons";
+import { cardAction, cardGrid, cardLink, cardTitle, eyebrow } from "@/components/ui";
 import { getCatalog } from "@/lib/data/catalog";
 
 export const metadata: Metadata = { title: "Qual serviço você precisa?" };
@@ -15,11 +16,9 @@ export default function SolicitarPage() {
         title="Qual serviço você precisa?"
         description="Escolha o serviço, responda algumas perguntas e receba orçamentos dos profissionais disponíveis da região."
       >
-        <div className="mt-2">
-          <HireModeTabs current="orcamentos" />
-        </div>
+        <HireModeTabs current="orcamentos" />
       </PageHeader>
-      <Suspense fallback={<p className="text-zinc-500">Carregando serviços…</p>}>
+      <Suspense fallback={<Loading>Carregando serviços…</Loading>}>
         <ServiceList />
       </Suspense>
     </Page>
@@ -31,7 +30,7 @@ async function ServiceList() {
   const catalog = await getCatalog();
 
   if (catalog.length === 0) {
-    return <p className="text-zinc-600">Nenhum serviço disponível no momento.</p>;
+    return <p className="text-ink-soft">Nenhum serviço disponível no momento.</p>;
   }
 
   return (
@@ -44,9 +43,11 @@ async function ServiceList() {
               specialty.serviceTypes.map((t) => (
                 <li key={t.id}>
                   <Link href={`/solicitar/${t.slug}`} className={cardLink}>
-                    <span className="text-sm font-medium text-teal-700">{specialty.name}</span>
-                    <span className="text-lg font-semibold">{t.name}</span>
-                    <span className="mt-auto pt-2 font-semibold text-teal-800">Pedir orçamentos →</span>
+                    <span className={eyebrow}>{specialty.name}</span>
+                    <span className={cardTitle}>{t.name}</span>
+                    <span className={cardAction}>
+                      Pedir orçamentos <Icon name="arrow-right" className="size-5" />
+                    </span>
                   </Link>
                 </li>
               )),

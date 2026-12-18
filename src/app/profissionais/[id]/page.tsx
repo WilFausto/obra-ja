@@ -3,10 +3,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AvailabilityBadge, formatRating, VerifiedBadge } from "@/components/provider-badges";
-import { btnPrimary, btnSecondary, card } from "@/components/ui";
+import { btnBlock, btnPrimary, btnSecondary, card, cardTitle, meta } from "@/components/ui";
+import { Notice } from "@/components/form";
+import { Icon } from "@/components/icons";
 import { getProviderProfile } from "@/lib/data/providers";
 import { PRICING_MODELS } from "@/lib/domain/provider";
-import { Page, PageHeader } from "@/components/page";
+import { Loading, Page, PageHeader } from "@/components/page";
 
 export async function generateMetadata({ params }: PageProps<"/profissionais/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -17,10 +19,25 @@ export async function generateMetadata({ params }: PageProps<"/profissionais/[id
 export default function PerfilProfissionalPage({ params }: PageProps<"/profissionais/[id]">) {
   return (
     <Page narrow>
-      <Suspense fallback={<p className="text-zinc-500">Carregando perfil…</p>}>
+      <Suspense fallback={<Loading>Carregando perfil…</Loading>}>
         <Perfil params={params} />
       </Suspense>
     </Page>
+  );
+}
+
+/** Nota de 1 a 5 em estrelas, com o número em texto para leitores de tela. */
+function Stars({ value }: { value: number }) {
+  return (
+    <span role="img" aria-label={`Nota ${value} de 5`} className="inline-flex gap-0.5">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Icon
+          key={n}
+          name="star"
+          className={`size-5 ${n <= value ? "fill-warning-500 text-warning-500" : "text-line-strong"}`}
+        />
+      ))}
+    </span>
   );
 }
 
@@ -52,45 +69,46 @@ async function Perfil({ params }: { params: PageProps<"/profissionais/[id]">["pa
           {p.verified ? <VerifiedBadge /> : null}
         </div>
       </PageHeader>
-      {p.bio ? <p className="whitespace-pre-line text-zinc-700">{p.bio}</p> : null}
+      {p.bio ? <p className="whitespace-pre-line text-ink-soft">{p.bio}</p> : null}
 
       <section className={`${card} flex flex-col gap-4`} aria-labelledby="pedir">
         <div>
-          <h2 id="pedir" className="text-lg font-semibold">
+          <h2 id="pedir" className={cardTitle}>
             Pedir orçamento a {firstName}
           </h2>
-          <p className="text-zinc-600">
+          <p className="mt-1 text-ink-soft">
             Você responde algumas perguntas e o pedido vai só para este profissional. O telefone aparece depois que
             você aceitar uma proposta.
           </p>
-          {p.availability === "busy" ? (
-            <p className="mt-2 text-amber-800">
-              Está com a agenda cheia agora, então a resposta pode demorar. Se tiver pressa, publique para todos.
-            </p>
-          ) : null}
         </div>
+        {p.availability === "busy" ? (
+          <Notice tone="warning">
+            Está com a agenda cheia agora, então a resposta pode demorar. Se tiver pressa, publique para todos.
+          </Notice>
+        ) : null}
         {services.length > 0 ? (
-          <ul className="flex flex-wrap gap-2">
+          <ul className="grid gap-2 sm:flex sm:flex-wrap" aria-label="Escolha o serviço">
             {services.map((s) => (
               <li key={s.slug}>
-                <Link href={`/solicitar/${s.slug}?para=${p.id}`} className={btnPrimary}>
+                <Link href={`/solicitar/${s.slug}?para=${p.id}`} className={`${btnPrimary} w-full`}>
                   {s.name}
+                  <Icon name="arrow-right" className="size-5" />
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-zinc-600">Este profissional ainda não tem serviços disponíveis para pedido.</p>
+          <p className="text-ink-muted">Este profissional ainda não tem serviços disponíveis para pedido.</p>
         )}
-        <Link href="/solicitar" className={`${btnSecondary} self-start`}>
+        <Link href="/solicitar" className={`${btnSecondary} ${btnBlock}`}>
           Prefiro receber orçamentos de vários profissionais
         </Link>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2">
         <div className={card}>
-          <h2 className="text-lg font-semibold">Especialidades</h2>
-          <ul className="mt-2 flex flex-col gap-1 text-zinc-700">
+          <h2 className={cardTitle}>Especialidades</h2>
+          <ul className="mt-2 flex flex-col gap-1 text-ink-soft">
             {p.specialties.map((s) => (
               <li key={s.id}>
                 {s.name}
@@ -100,10 +118,10 @@ async function Perfil({ params }: { params: PageProps<"/profissionais/[id]">["pa
           </ul>
         </div>
         <div className={card}>
-          <h2 className="text-lg font-semibold">Onde atende</h2>
-          <p className="mt-2 text-zinc-700">{p.cities.length ? p.cities.join(", ") : (p.baseCity ?? "Não informado")}</p>
+          <h2 className={cardTitle}>Onde atende</h2>
+          <p className="mt-2 text-ink-soft">{p.cities.length ? p.cities.join(", ") : (p.baseCity ?? "Não informado")}</p>
           <h3 className="mt-4 font-semibold">Como cobra</h3>
-          <p className="mt-1 text-zinc-700">
+          <p className="mt-1 text-ink-soft">
             {p.pricingModels.map((m) => PRICING_MODELS.find((x) => x.value === m)?.label).join(", ")}
           </p>
         </div>
@@ -111,14 +129,14 @@ async function Perfil({ params }: { params: PageProps<"/profissionais/[id]">["pa
 
       {p.portfolio.length > 0 ? (
         <section className={card} aria-labelledby="trabalhos">
-          <h2 id="trabalhos" className="text-lg font-semibold">
+          <h2 id="trabalhos" className={cardTitle}>
             Trabalhos realizados
           </h2>
           <ul className="mt-2 flex flex-col gap-3">
             {p.portfolio.map((item) => (
               <li key={item.id}>
                 <p className="font-medium">{item.title}</p>
-                {item.description ? <p className="text-zinc-600">{item.description}</p> : null}
+                {item.description ? <p className="text-ink-soft">{item.description}</p> : null}
               </li>
             ))}
           </ul>
@@ -126,25 +144,22 @@ async function Perfil({ params }: { params: PageProps<"/profissionais/[id]">["pa
       ) : null}
 
       <section className={card} aria-labelledby="avaliacoes">
-        <h2 id="avaliacoes" className="text-lg font-semibold">
+        <h2 id="avaliacoes" className={cardTitle}>
           Avaliações de clientes
         </h2>
         {p.reviews.length === 0 ? (
-          <p className="mt-2 text-zinc-600">Ainda sem avaliações. Elas aparecem depois de serviços contratados aqui.</p>
+          <p className="mt-2 text-ink-muted">Ainda sem avaliações. Elas aparecem depois de serviços contratados aqui.</p>
         ) : (
-          <ul className="mt-2 flex flex-col divide-y divide-zinc-100">
+          <ul className="mt-2 flex flex-col divide-y divide-line">
             {p.reviews.map((r, i) => (
               <li key={i} className="py-3">
-                <p className="font-medium">
-                  <span aria-label={`${r.overall} de 5 estrelas`}>
-                    {"★".repeat(r.overall)}
-                    <span className="text-zinc-300">{"★".repeat(5 - r.overall)}</span>
-                  </span>{" "}
-                  <span className="text-sm font-normal text-zinc-500">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <Stars value={r.overall} />
+                  <span className={meta}>
                     {r.authorFirstName} · {date(r.createdAt)}
                   </span>
-                </p>
-                {r.comment ? <p className="mt-1 text-zinc-700">{r.comment}</p> : null}
+                </div>
+                {r.comment ? <p className="mt-1 text-ink-soft">{r.comment}</p> : null}
               </li>
             ))}
           </ul>

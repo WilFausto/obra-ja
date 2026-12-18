@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState } from "react";
-import { btnPrimary, btnSecondary, input, label } from "@/components/ui";
+import { Field, Notice } from "@/components/form";
+import { btnPrimary, btnSecondary, hint, input } from "@/components/ui";
 import { sendCode, verifyCode, type AuthState } from "./actions";
 
 export function LoginForm({ next }: { next: string }) {
@@ -11,34 +12,27 @@ export function LoginForm({ next }: { next: string }) {
   if (sent.step === "code" && sent.email) {
     const error = verified.error;
     return (
-      <div className="flex flex-col gap-4">
-        <p className="rounded-xl bg-teal-50 px-4 py-3 text-teal-900">
+      <div className="flex flex-col gap-5">
+        <Notice>
           {sent.info} Confira também a caixa de spam.
-        </p>
-        <form action={verifyAction} className="flex flex-col gap-4">
+        </Notice>
+        <form action={verifyAction} className="flex flex-col gap-5">
           <input type="hidden" name="email" value={sent.email} />
           <input type="hidden" name="next" value={next} />
-          <div className="flex flex-col gap-2">
-            <label htmlFor="code" className={label}>
-              Código de acesso
-            </label>
+          <Field id="code" label="Código de acesso" hint="Digite os números que chegaram no seu e-mail." error={error}>
             <input
               id="code"
               name="code"
               inputMode="numeric"
               autoComplete="one-time-code"
-              className={`${input} text-center text-2xl tracking-[0.4em]`}
+              className={`${input} text-center text-title tracking-[0.4em]`}
               maxLength={10}
               required
               aria-invalid={!!error}
+              aria-describedby={error ? "code-erro" : undefined}
               autoFocus
             />
-            {error ? (
-              <p role="alert" className="text-sm font-medium text-red-700">
-                {error}
-              </p>
-            ) : null}
-          </div>
+          </Field>
           <button type="submit" className={btnPrimary} disabled={verifying}>
             {verifying ? "Conferindo…" : "Entrar"}
           </button>
@@ -54,36 +48,27 @@ export function LoginForm({ next }: { next: string }) {
   }
 
   return (
-    <form action={sendAction} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="email" className={label}>
-          Seu e-mail
-        </label>
+    <form action={sendAction} className="flex flex-col gap-5">
+      <Field id="email" label="Seu e-mail" error={sent.error}>
         <input
           id="email"
           name="email"
           type="email"
           autoComplete="email"
+          inputMode="email"
           className={input}
           required
           aria-invalid={!!sent.error}
+          aria-describedby={sent.error ? "email-erro" : undefined}
         />
-      </div>
-      <div className="flex flex-col gap-2">
-        <label htmlFor="fullName" className={label}>
-          Seu nome (se for o primeiro acesso)
-        </label>
+      </Field>
+      <Field id="fullName" label="Seu nome" hint="Só precisa no primeiro acesso.">
         <input id="fullName" name="fullName" autoComplete="name" className={input} maxLength={120} />
-      </div>
-      {sent.error ? (
-        <p role="alert" className="text-sm font-medium text-red-700">
-          {sent.error}
-        </p>
-      ) : null}
+      </Field>
       <button type="submit" className={btnPrimary} disabled={sending}>
         {sending ? "Enviando…" : "Receber código por e-mail"}
       </button>
-      <p className="text-sm text-zinc-500">Sem senha: você recebe um código a cada acesso.</p>
+      <p className={hint}>Sem senha: você recebe um código a cada acesso.</p>
     </form>
   );
 }
