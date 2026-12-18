@@ -17,3 +17,11 @@ https://claude.ai/artifact/HN8XK73CRuG3HaLoYfUFDu
 | Nome | "Obra Já" é provisório |
 | Monetização | Gratuito no lançamento; anúncios e comissão de parceiros locais previstos no banco, desativados |
 | CNPJ | Ainda não existe; necessário antes do lançamento público |
+
+## Decisões tomadas em 17/12/2026
+
+| Tema | Decisão |
+| --- | --- |
+| Fluxo de contratação | Híbrido. Entrada principal: "Descreva o serviço e receba orçamentos". Secundária: "Ver profissionais da região" (busca com filtros). No perfil, "Pedir orçamento a este profissional" usa o mesmo questionário como convite direto |
+| Motivo | Obra raramente tem preço fixo (precisa de orçamento); no início haverá poucos profissionais por cidade, e uma busca vazia afasta o cliente; contato direto logo de cara tira cliente e profissional da plataforma |
+| Disponibilidade | Sem calendário por enquanto. Status simples (Disponível / Agenda cheia + nota curta) e lembrete periódico para o profissional confirmar. Agenda detalhada só se os dados mostrarem necessidade |
