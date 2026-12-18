@@ -2,9 +2,24 @@ import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
-import { AvailabilityBadge, formatRating, VerifiedBadge } from "@/components/provider-badges";
-import { HireModeTabs, Page, PageHeader } from "@/components/page";
-import { btnPrimary, btnSecondary, card, cardGrid, cardLink, input, label } from "@/components/ui";
+import { Field } from "@/components/form";
+import { Icon } from "@/components/icons";
+import { AvailabilityBadge, Rating, VerifiedBadge } from "@/components/provider-badges";
+import { HireModeTabs, Loading, Page, PageHeader } from "@/components/page";
+import {
+  btnBlock,
+  btnPrimary,
+  btnSecondary,
+  card,
+  cardAction,
+  cardGrid,
+  cardLink,
+  cardTitle,
+  checkbox,
+  checkRow,
+  input,
+  meta,
+} from "@/components/ui";
 import { getCatalog, getCities } from "@/lib/data/catalog";
 import { PAGE_SIZE, searchProviders } from "@/lib/data/providers";
 import { PRICING_MODELS } from "@/lib/domain/provider";
@@ -22,11 +37,9 @@ export default function ProfissionaisPage({ searchParams }: PageProps<"/profissi
         title="Encontre um profissional"
         description="Filtre por serviço e cidade, veja avaliações e peça orçamento direto para quem você preferir."
       >
-        <div className="mt-2">
-          <HireModeTabs current="profissionais" />
-        </div>
+        <HireModeTabs current="profissionais" />
       </PageHeader>
-      <Suspense fallback={<p className="text-zinc-500">Carregando profissionais…</p>}>
+      <Suspense fallback={<Loading>Carregando profissionais…</Loading>}>
         <Search searchParams={searchParams} />
       </Suspense>
     </Page>
@@ -70,11 +83,8 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       <Form action="/profissionais" className={`${card} grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end`}>
-        <div>
-          <label htmlFor="servico" className={label}>
-            Serviço
-          </label>
-          <select id="servico" name="servico" defaultValue={specialty?.slug ?? ""} className={`${input} mt-1`}>
+        <Field id="servico" label="Serviço">
+          <select id="servico" name="servico" defaultValue={specialty?.slug ?? ""} className={input}>
             <option value="">Todos</option>
             {catalog.map((c) => (
               <optgroup key={c.id} label={c.name}>
@@ -86,12 +96,9 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
               </optgroup>
             ))}
           </select>
-        </div>
-        <div>
-          <label htmlFor="cidade" className={label}>
-            Cidade
-          </label>
-          <select id="cidade" name="cidade" defaultValue={city?.id ?? ""} className={`${input} mt-1`}>
+        </Field>
+        <Field id="cidade" label="Cidade">
+          <select id="cidade" name="cidade" defaultValue={city?.id ?? ""} className={input}>
             <option value="">Todas</option>
             {cities.map((c) => (
               <option key={c.id} value={c.id}>
@@ -99,23 +106,24 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
               </option>
             ))}
           </select>
-        </div>
-        <div className="flex flex-wrap gap-x-6 gap-y-2 sm:order-last sm:col-span-3">
-          <label className="inline-flex min-h-10 items-center gap-2 text-base">
-            <input type="checkbox" name="disponivel" value="1" defaultChecked={onlyAvailable} className="size-5 accent-teal-700" />
+        </Field>
+        <div className="flex flex-wrap gap-x-8 sm:order-last sm:col-span-3">
+          <label className={checkRow}>
+            <input type="checkbox" name="disponivel" value="1" defaultChecked={onlyAvailable} className={checkbox} />
             Só quem está disponível
           </label>
-          <label className="inline-flex min-h-10 items-center gap-2 text-base">
-            <input type="checkbox" name="verificado" value="1" defaultChecked={onlyVerified} className="size-5 accent-teal-700" />
+          <label className={checkRow}>
+            <input type="checkbox" name="verificado" value="1" defaultChecked={onlyVerified} className={checkbox} />
             Só verificados
           </label>
         </div>
         <button type="submit" className={btnPrimary}>
+          <Icon name="search" className="size-5" />
           Buscar
         </button>
       </Form>
 
-      <p className="text-zinc-600" aria-live="polite">
+      <p className="font-semibold text-ink-soft" aria-live="polite">
         {total === 0
           ? "Nenhum profissional encontrado com esses filtros."
           : `${total} ${total === 1 ? "profissional encontrado" : "profissionais encontrados"}`}
@@ -127,63 +135,65 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
         <ul className={cardGrid}>
           {items.map((p) => (
             <li key={p.id}>
-              <Link
-                href={`/profissionais/${p.id}`}
-                className={cardLink}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <h2 className="text-lg font-semibold">{p.businessName || p.name}</h2>
-                    {p.businessName ? <p className="text-sm text-zinc-600">{p.name}</p> : null}
+              <Link href={`/profissionais/${p.id}`} className={cardLink}>
+                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                  <div className="min-w-0">
+                    <h2 className={cardTitle}>{p.businessName || p.name}</h2>
+                    {p.businessName ? <p className={meta}>{p.name}</p> : null}
                   </div>
                   {p.verified ? <VerifiedBadge /> : null}
                 </div>
-                <p className="text-sm font-medium text-teal-800">{p.specialties.join(" · ")}</p>
+                <p className="font-semibold text-brand-800">{p.specialties.join(" · ")}</p>
                 <AvailabilityBadge availability={p.availability} note={p.availabilityNote} />
-                <p className="text-sm text-zinc-700">
-                  {formatRating(p.ratingAvg, p.ratingCount)}
-                  {p.jobsCompleted > 0 ? ` · ${p.jobsCompleted} serviços feitos` : ""}
+                <Rating avg={p.ratingAvg} count={p.ratingCount} jobs={p.jobsCompleted} />
+                {p.bio ? <p className="line-clamp-3 text-ink-soft">{p.bio}</p> : null}
+                <p className={`${meta} flex items-start gap-1.5`}>
+                  <Icon name="map-pin" className="mt-0.5 size-5" />
+                  <span>
+                    {[p.baseCity, p.pricingModels.map((m) => PRICING_MODELS.find((x) => x.value === m)?.label).join(", ")]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
                 </p>
-                {p.bio ? <p className="line-clamp-3 text-zinc-600">{p.bio}</p> : null}
-                <p className="mt-auto text-sm text-zinc-500">
-                  {[p.baseCity, p.pricingModels.map((m) => PRICING_MODELS.find((x) => x.value === m)?.label).join(", ")]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
+                <span className={cardAction}>
+                  Ver perfil <Icon name="arrow-right" className="size-5" />
+                </span>
               </Link>
             </li>
           ))}
         </ul>
       ) : (
         <section className={`${card} flex flex-col gap-3`}>
-          <h2 className="text-lg font-semibold">Ainda não temos profissionais aqui</h2>
-          <p className="text-zinc-600">
+          <h2 className={cardTitle}>Ainda não temos profissionais aqui</h2>
+          <p className="text-ink-soft">
             Estamos começando na região. Descreva o serviço e avisamos os profissionais assim que eles entrarem.
           </p>
-          <Link href="/solicitar" className={`${btnPrimary} self-start`}>
+          <Link href="/solicitar" className={`${btnPrimary} ${btnBlock}`}>
             Descrever o serviço e receber orçamentos
           </Link>
         </section>
       )}
 
       {pages > 1 ? (
-        <nav className="flex items-center justify-between" aria-label="Páginas">
-          {page > 1 ? (
-            <Link href={pageHref(page - 1)} className={btnSecondary}>
-              ← Anterior
-            </Link>
-          ) : (
-            <span />
-          )}
-          <span className="text-zinc-600">
+        <nav className="grid grid-cols-2 items-center gap-3 sm:flex sm:justify-between" aria-label="Páginas">
+          <span className="col-span-2 text-center text-ink-soft sm:order-2">
             Página {page} de {pages}
           </span>
-          {page < pages ? (
-            <Link href={pageHref(page + 1)} className={btnSecondary}>
-              Próxima →
+          {page > 1 ? (
+            <Link href={pageHref(page - 1)} className={`${btnSecondary} sm:order-1`}>
+              <Icon name="arrow-left" className="size-5" />
+              Anterior
             </Link>
           ) : (
-            <span />
+            <span className="sm:order-1" />
+          )}
+          {page < pages ? (
+            <Link href={pageHref(page + 1)} className={`${btnSecondary} sm:order-3`}>
+              Próxima
+              <Icon name="arrow-right" className="size-5" />
+            </Link>
+          ) : (
+            <span className="sm:order-3" />
           )}
         </nav>
       ) : null}

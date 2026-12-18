@@ -2,8 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Page, PageHeader, SectionTitle } from "@/components/page";
-import { btnPrimary, btnSecondary, card, cardGrid, cardLink } from "@/components/ui";
+import { Loading, Page, PageHeader, SectionTitle } from "@/components/page";
+import { Icon } from "@/components/icons";
+import {
+  badge,
+  btnPrimary,
+  btnSecondary,
+  card,
+  cardAction,
+  cardGrid,
+  cardLink,
+  cardTitle,
+  eyebrow,
+  meta,
+  textLink,
+} from "@/components/ui";
 import { requireUser } from "@/lib/data/session";
 import { JOB_STATUS_LABEL, type JobStatus } from "@/lib/domain/job-status";
 import { createClient } from "@/lib/supabase/server";
@@ -14,7 +27,7 @@ export const metadata: Metadata = { title: "Painel do profissional" };
 export default function PainelPage() {
   return (
     <Page>
-      <Suspense fallback={<p className="text-zinc-500">Carregando painel…</p>}>
+      <Suspense fallback={<Loading>Carregando painel…</Loading>}>
         <Painel />
       </Suspense>
     </Page>
@@ -73,17 +86,22 @@ async function Painel() {
             : "Ainda sem avaliações"
         } · ${profile?.jobs_completed ?? 0} serviços concluídos${profile?.document_status === "verified" ? " · Documento verificado" : ""}`}
       >
-        <Link href="/profissional/cadastro" className="w-fit text-sm font-medium text-teal-800 hover:underline">
+        <Link href="/profissional/cadastro" className={textLink}>
+          <Icon name="user" className="size-5" />
           Editar meu perfil
         </Link>
       </PageHeader>
 
-      <section className={`${card} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
-        <div>
-          <h2 className="text-lg font-semibold">
-            {busy ? "Você está ocupado" : "Você está recebendo pedidos"}
-          </h2>
-          <p className="text-zinc-600">
+      <section
+        className={`${card} flex flex-col gap-4 border-2 sm:flex-row sm:items-center sm:justify-between ${busy ? "border-warning-500" : "border-success-600"}`}
+      >
+        <div className="flex flex-col gap-2">
+          <span className={busy ? badge.warning : badge.success}>
+            <span aria-hidden className={`size-2.5 rounded-full ${busy ? "bg-warning-500" : "bg-success-600"}`} />
+            {busy ? "Agenda cheia" : "Disponível"}
+          </span>
+          <h2 className={cardTitle}>{busy ? "Você está ocupado" : "Você está recebendo pedidos"}</h2>
+          <p className="text-ink-soft">
             {busy
               ? "Novos pedidos não são enviados para você até você ficar disponível."
               : "Novos pedidos da sua especialidade e região chegam para você."}
@@ -91,7 +109,7 @@ async function Painel() {
         </div>
         <form action={setAvailability}>
           <input type="hidden" name="availability" value={busy ? "available" : "busy"} />
-          <button type="submit" className={busy ? btnPrimary : btnSecondary}>
+          <button type="submit" className={`${busy ? btnPrimary : btnSecondary} w-full sm:w-auto`}>
             {busy ? "Voltar a receber pedidos" : "Estou ocupado"}
           </button>
         </form>
@@ -107,13 +125,14 @@ async function Painel() {
                 <li key={j.id}>
                   <Link
                     href={`/pedidos/${j.request_id}`}
-                    className={`${cardLink} border-teal-700`}
+                    className={`${cardLink} border-2 border-brand-700`}
                   >
-                    <span className="text-lg font-semibold">{r?.title}</span>
-                    <span className="text-sm text-zinc-600">
-                      {one(r?.cities)?.name} · {JOB_STATUS_LABEL[j.status as JobStatus] ?? j.status}
+                    <span className={badge.brand}>{JOB_STATUS_LABEL[j.status as JobStatus] ?? j.status}</span>
+                    <span className={cardTitle}>{r?.title}</span>
+                    <span className={meta}>{one(r?.cities)?.name}</span>
+                    <span className={cardAction}>
+                      Ver contato do cliente <Icon name="arrow-right" className="size-5" />
                     </span>
-                    <span className="mt-auto pt-2 font-semibold text-teal-800">Ver contato do cliente →</span>
                   </Link>
                 </li>
               );
@@ -125,7 +144,7 @@ async function Painel() {
       <section className="flex flex-col gap-3" aria-labelledby="oportunidades">
         <SectionTitle id="oportunidades">Pedidos para você</SectionTitle>
         {open.length === 0 ? (
-          <p className={`${card} text-zinc-600`}>
+          <p className={`${card} text-ink-soft`}>
             Nenhum pedido aberto no momento. Quando um cliente da sua região pedir um serviço que você faz, ele aparece
             aqui.
           </p>
@@ -137,21 +156,27 @@ async function Painel() {
                   href={`/pedidos/${r.id}`}
                   className={cardLink}
                 >
-                  <span className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-teal-700">{one(r.service_types)?.name}</span>
+                  <span className="flex flex-wrap items-center justify-between gap-2">
+                    <span className={eyebrow}>{one(r.service_types)?.name}</span>
                     {proposed.has(r.id) ? (
-                      <span className="rounded-full bg-zinc-100 px-2.5 py-0.5 text-sm text-zinc-700">Proposta enviada</span>
+                      <span className={badge.neutral}>Proposta enviada</span>
                     ) : (
-                      <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-sm font-medium text-teal-800">Novo</span>
+                      <span className={badge.brand}>Novo</span>
                     )}
                   </span>
-                  <span className="text-lg font-semibold">{r.title}</span>
-                  <span className="text-sm text-zinc-600">
+                  <span className={cardTitle}>{r.title}</span>
+                  <span className={`${meta} flex items-start gap-1.5`}>
+                    <Icon name="map-pin" className="mt-0.5 size-5" />
                     {one(r.cities)?.name}
-                    {r.neighborhood ? `, ${r.neighborhood}` : ""} · aberto até {formatDate(r.expires_at)}
+                    {r.neighborhood ? `, ${r.neighborhood}` : ""}
                   </span>
-                  <span className="mt-auto pt-2 font-semibold text-teal-800">
-                    {proposed.has(r.id) ? "Ver minha proposta →" : "Ver detalhes e enviar proposta →"}
+                  <span className={`${meta} flex items-start gap-1.5`}>
+                    <Icon name="calendar" className="mt-0.5 size-5" />
+                    Aberto até {formatDate(r.expires_at)}
+                  </span>
+                  <span className={cardAction}>
+                    {proposed.has(r.id) ? "Ver minha proposta" : "Ver detalhes e enviar proposta"}
+                    <Icon name="arrow-right" className="size-5" />
                   </span>
                 </Link>
               </li>

@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { btnPrimary, card, cardGrid, cardLink } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { badge, btnBlock, btnPrimary, card, cardAction, cardGrid, cardLink, cardTitle, eyebrow, meta } from "@/components/ui";
 import { requireUser } from "@/lib/data/session";
 import { createClient } from "@/lib/supabase/server";
-import { Page, PageHeader } from "@/components/page";
+import { Loading, Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Meus pedidos" };
 
@@ -19,7 +20,7 @@ export default function MeusPedidosPage() {
   return (
     <Page>
       <PageHeader title="Meus pedidos" description="Acompanhe as propostas e o contato dos profissionais que você escolheu." />
-      <Suspense fallback={<p className="text-zinc-500">Carregando…</p>}>
+      <Suspense fallback={<Loading>Carregando…</Loading>}>
         <Lista />
       </Suspense>
     </Page>
@@ -41,8 +42,9 @@ async function Lista() {
   if (!requests || requests.length === 0) {
     return (
       <section className={`${card} flex flex-col gap-3`}>
-        <p className="text-zinc-600">Você ainda não fez nenhum pedido.</p>
-        <Link href="/solicitar" className={`${btnPrimary} self-start`}>
+        <p className="text-ink-soft">Você ainda não fez nenhum pedido.</p>
+        <Link href="/solicitar" className={`${btnPrimary} ${btnBlock}`}>
+          <Icon name="circle-plus" className="size-5" />
           Pedir um serviço
         </Link>
       </section>
@@ -57,11 +59,21 @@ async function Lista() {
         return (
           <li key={r.id}>
             <Link href={`/pedidos/${r.id}`} className={cardLink}>
-              <span className="text-sm font-medium text-teal-700">{one(r.service_types)?.name}</span>
-              <span className="text-lg font-semibold">{r.title}</span>
-              <span className="text-sm text-zinc-600">
-                {one(r.cities)?.name} · {`${d}/${m}/${y}`} · {STATUS_LABEL[r.status] ?? r.status}
-                {r.status === "open" ? ` · ${active} ${active === 1 ? "proposta" : "propostas"}` : ""}
+              <span className={eyebrow}>{one(r.service_types)?.name}</span>
+              <span className={cardTitle}>{r.title}</span>
+              <span className={meta}>
+                {one(r.cities)?.name} · {`${d}/${m}/${y}`}
+              </span>
+              <span className="flex flex-wrap gap-2">
+                <span className={r.status === "open" ? badge.brand : badge.neutral}>{STATUS_LABEL[r.status] ?? r.status}</span>
+                {r.status === "open" ? (
+                  <span className={active > 0 ? badge.success : badge.neutral}>
+                    {active} {active === 1 ? "proposta" : "propostas"}
+                  </span>
+                ) : null}
+              </span>
+              <span className={cardAction}>
+                Ver pedido <Icon name="arrow-right" className="size-5" />
               </span>
             </Link>
           </li>

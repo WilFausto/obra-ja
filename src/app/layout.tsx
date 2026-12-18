@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist } from "next/font/google";
-import { Header } from "@/components/header";
+import { Header, MobileNav } from "@/components/header";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,16 +18,21 @@ export const metadata: Metadata = {
     "Descreva o serviço, receba propostas de profissionais da sua região e contrate com mais segurança.",
 };
 
+// Sem bloquear o zoom: quem enxerga pouco precisa poder ampliar a tela.
 export const viewport: Viewport = {
   themeColor: "#0f766e",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900">
+      <body className="pb-mobile-nav flex min-h-full flex-col bg-canvas text-body text-ink lg:pb-0">
         <Header />
         {children}
+        <MobileNav />
       </body>
     </html>
   );

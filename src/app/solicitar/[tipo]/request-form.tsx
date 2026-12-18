@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
-import { btnPrimary, card, input, label, cardLegend } from "@/components/ui";
+import { Field, FieldError, Notice } from "@/components/form";
+import { btnPrimary, card, cardLegend, checkbox, choiceBox, hint, input, label, textarea } from "@/components/ui";
 import type { City } from "@/lib/data/catalog";
 import { validateAnswers, type AnswerErrors, type Question } from "@/lib/domain/questionnaire";
 import { createRequest, type RequestPayload } from "./actions";
@@ -135,12 +136,13 @@ export function RequestForm({ serviceSlug, serviceName, questions, cities, invit
         </Field>
         <Field
           id="bairro"
-          label="Bairro (opcional)"
+          label="Bairro"
+          optional
           hint="O endereço completo só é mostrado ao profissional que você contratar."
         >
           <input id="bairro" className={input} value={neighborhood} onChange={(e) => setNeighborhood(e.target.value)} />
         </Field>
-        <Field id="inicio" label="Quando gostaria de começar? (opcional)" error={fieldErrors.desiredStart}>
+        <Field id="inicio" label="Quando gostaria de começar?" optional error={fieldErrors.desiredStart}>
           <input
             id="inicio"
             type="date"
@@ -163,12 +165,12 @@ export function RequestForm({ serviceSlug, serviceName, questions, cities, invit
             aria-invalid={!!fieldErrors.title}
           />
         </Field>
-        <Field id="descricao" label="Mais alguma informação? (opcional)" error={fieldErrors.description}>
+        <Field id="descricao" label="Mais alguma informação?" optional error={fieldErrors.description}>
           <textarea
             id="descricao"
             rows={4}
             maxLength={4000}
-            className={`${input} py-3`}
+            className={textarea}
             placeholder="Ex.: o banheiro tem 2 m por 1,5 m e o piso atual é cerâmica."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -176,53 +178,17 @@ export function RequestForm({ serviceSlug, serviceName, questions, cities, invit
         </Field>
       </fieldset>
 
-      {formError ? (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">
-          {formError}
-        </p>
-      ) : null}
+      {formError ? <Notice tone="error">{formError}</Notice> : null}
 
       <button type="submit" className={btnPrimary} disabled={pending}>
         {pending ? "Enviando…" : invitedProviderId ? "Enviar pedido de orçamento" : "Publicar e receber propostas"}
       </button>
-      <p className="text-center text-sm text-zinc-500">
+      <p className={`${hint} text-center`}>
         Publicar é gratuito e você não é obrigado a contratar ninguém.
       </p>
     </form>
   );
 }
-
-function Field({
-  id,
-  label: text,
-  hint,
-  error,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className={label}>
-        {text}
-      </label>
-      {hint ? <p className="text-sm text-zinc-500">{hint}</p> : null}
-      {children}
-      {error ? (
-        <p className="text-sm font-medium text-red-700" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
-
-const choiceBox =
-  "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-zinc-300 px-4 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50";
 
 function QuestionField({
   question: q,
@@ -237,11 +203,7 @@ function QuestionField({
 }) {
   const id = useId();
   const title = q.required ? q.label : `${q.label} (opcional)`;
-  const errorEl = error ? (
-    <p className="text-sm font-medium text-red-700" role="alert">
-      {error}
-    </p>
-  ) : null;
+  const errorEl = <FieldError id={`${id}-erro`}>{error}</FieldError>;
 
   if (q.type === "choice" || q.type === "multi_choice" || q.type === "boolean") {
     const options = q.type === "boolean" ? ["Sim", "Não"] : (q.options ?? []);
@@ -260,14 +222,14 @@ function QuestionField({
     return (
       <fieldset className="flex flex-col gap-2" aria-invalid={!!error}>
         <legend className={`${label} mb-2`}>{title}</legend>
-        {isMulti ? <p className="-mt-1 text-sm text-zinc-500">Pode marcar mais de uma.</p> : null}
+        {isMulti ? <p className={`${hint} -mt-1`}>Pode marcar mais de uma.</p> : null}
         <div className={q.type === "boolean" ? "grid grid-cols-2 gap-2" : "grid gap-2 sm:grid-cols-2"}>
           {options.map((opt) => (
             <label key={opt} className={choiceBox}>
               <input
                 type={isMulti ? "checkbox" : "radio"}
                 name={id}
-                className="h-5 w-5 accent-teal-700"
+                className={checkbox}
                 checked={selected(opt)}
                 onChange={() => toggle(opt)}
               />
@@ -285,7 +247,7 @@ function QuestionField({
       <label htmlFor={id} className={label}>
         {title}
       </label>
-      {q.helpText ? <p className="text-sm text-zinc-500">{q.helpText}</p> : null}
+      {q.helpText ? <p className={hint}>{q.helpText}</p> : null}
       {q.type === "number" ? (
         <div className="flex items-center gap-2">
           <input
@@ -299,7 +261,7 @@ function QuestionField({
             onChange={(e) => onChange(e.target.value === "" ? undefined : Number(e.target.value))}
             aria-invalid={!!error}
           />
-          {q.unit ? <span className="text-zinc-600">{q.unit}</span> : null}
+          {q.unit ? <span className="font-semibold text-ink-soft">{q.unit}</span> : null}
         </div>
       ) : q.type === "date" ? (
         <input
@@ -315,7 +277,7 @@ function QuestionField({
           id={id}
           rows={2}
           maxLength={1000}
-          className={`${input} py-3`}
+          className={textarea}
           value={typeof value === "string" ? value : ""}
           onChange={(e) => onChange(e.target.value)}
           aria-invalid={!!error}

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ClearDrafts } from "@/components/clear-drafts";
-import { btnPrimary, btnSecondary, card, pill } from "@/components/ui";
+import { Icon } from "@/components/icons";
+import { Rating, VerifiedBadge } from "@/components/provider-badges";
+import { badge, btnBlock, btnLink, btnPrimary, btnSecondary, card, cardTitle, meta, price } from "@/components/ui";
 import { requireUser, type CurrentUser } from "@/lib/data/session";
 import { JOB_STATUS_LABEL } from "@/lib/domain/job-status";
 import { describePrice, proposalSchema } from "@/lib/domain/proposal";
@@ -11,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 import { AcceptButton } from "./accept-form";
 import { declineRequest, withdrawProposal } from "./actions";
 import { ProposalForm } from "./proposal-form";
-import { Page, PageHeader } from "@/components/page";
+import { Loading, Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Pedido" };
 
@@ -28,7 +30,7 @@ const one = <T,>(v: T | T[] | null | undefined): T | undefined => (Array.isArray
 export default function PedidoPage({ params }: PageProps<"/pedidos/[id]">) {
   return (
     <Page narrow>
-      <Suspense fallback={<p className="text-zinc-500">Carregando pedido…</p>}>
+      <Suspense fallback={<Loading>Carregando pedido…</Loading>}>
         <Pedido params={params} />
       </Suspense>
     </Page>
@@ -87,7 +89,7 @@ async function Pedido({ params }: { params: PageProps<"/pedidos/[id]">["params"]
         title={request.title}
         description={`${one(request.cities)?.name ?? ""}${request.neighborhood ? `, ${request.neighborhood}` : ""} · publicado em ${formatDate(request.created_at)}`}
       >
-        <span className={`${pill} bg-teal-50 font-semibold text-teal-800`}>{STATUS_LABEL[request.status] ?? request.status}</span>
+        <span className={`${badge.brand} mt-1`}>{STATUS_LABEL[request.status] ?? request.status}</span>
       </PageHeader>
 
       {isClient ? (
@@ -97,25 +99,25 @@ async function Pedido({ params }: { params: PageProps<"/pedidos/[id]">["params"]
       )}
 
       <section className={card} aria-labelledby="detalhes">
-        <h2 id="detalhes" className="text-lg font-semibold">
+        <h2 id="detalhes" className={cardTitle}>
           {isClient ? "O que você informou" : "O que o cliente precisa"}
         </h2>
-        <dl className="mt-3 flex flex-col gap-3">
+        <dl className="mt-4 flex flex-col gap-4">
           {sortedAnswers.map((a) => (
             <div key={a.q!.label}>
-              <dt className="text-sm text-zinc-500">{a.q!.label}</dt>
-              <dd className="font-medium">{formatAnswer(a.value, a.q!.unit)}</dd>
+              <dt className={meta}>{a.q!.label}</dt>
+              <dd className="font-semibold">{formatAnswer(a.value, a.q!.unit)}</dd>
             </div>
           ))}
           {request.desired_start ? (
             <div>
-              <dt className="text-sm text-zinc-500">Início desejado</dt>
-              <dd className="font-medium">{formatDate(request.desired_start)}</dd>
+              <dt className={meta}>Início desejado</dt>
+              <dd className="font-semibold">{formatDate(request.desired_start)}</dd>
             </div>
           ) : null}
           {request.description ? (
             <div>
-              <dt className="text-sm text-zinc-500">Mais informações</dt>
+              <dt className={meta}>Mais informações</dt>
               <dd className="whitespace-pre-line">{request.description}</dd>
             </div>
           ) : null}
@@ -131,16 +133,16 @@ async function ContactCard({ supabase, jobId, status, who }: { supabase: Supabas
   const { data } = await supabase.rpc("get_counterpart_contact", { p_job_id: jobId });
   const contact = one(data as { full_name: string; phone: string | null }[] | null);
   return (
-    <section className={`${card} flex flex-col gap-3 border-teal-700`} aria-labelledby="contato">
-      <h2 id="contato" className="text-lg font-semibold">
+    <section className={`${card} flex flex-col gap-3 border-2 border-brand-700`} aria-labelledby="contato">
+      <h2 id="contato" className={cardTitle}>
         Contratado! Agora é só combinar
       </h2>
-      <p className="text-zinc-700">
+      <p className="text-ink-soft">
         Situação: <strong>{JOB_STATUS_LABEL[status as keyof typeof JOB_STATUS_LABEL] ?? status}</strong>
       </p>
       {contact ? (
         <>
-          <p className="text-zinc-700">
+          <p className="text-ink-soft">
             {who}: <strong>{contact.full_name || "—"}</strong>
             {contact.phone ? ` · ${formatPhone(contact.phone)}` : ""}
           </p>
@@ -149,14 +151,15 @@ async function ContactCard({ supabase, jobId, status, who }: { supabase: Supabas
               href={`https://wa.me/${contact.phone.replace(/\D/g, "")}`}
               target="_blank"
               rel="noopener noreferrer"
-              className={`${btnPrimary} self-start`}
+              className={`${btnPrimary} ${btnBlock}`}
             >
+              <Icon name="message-circle" className="size-5" />
               Chamar no WhatsApp
             </a>
           ) : null}
         </>
       ) : (
-        <p className="text-zinc-600">O contato não está disponível.</p>
+        <p className="text-ink-soft">O contato não está disponível.</p>
       )}
     </section>
   );
@@ -182,7 +185,7 @@ async function ClientSide({ supabase, requestId, status }: { supabase: Supabase;
     <>
       {job ? <ContactCard supabase={supabase} jobId={job.id} status={job.status} who="Profissional" /> : null}
       <section className={card} aria-labelledby="propostas">
-        <h2 id="propostas" className="text-lg font-semibold">
+        <h2 id="propostas" className={cardTitle}>
           {job ? "Proposta escolhida" : `Propostas${proposals?.length ? ` (${proposals.length})` : ""}`}
         </h2>
         {proposals && proposals.length > 0 ? (
@@ -198,30 +201,29 @@ async function ClientSide({ supabase, requestId, status }: { supabase: Supabase;
               return (
                 <li
                   key={p.id}
-                  className={`flex flex-col gap-2 rounded-xl border p-4 ${p.status === "accepted" ? "border-teal-700 bg-teal-50/40" : "border-zinc-200"}`}
+                  className={`flex flex-col gap-2 rounded-control border p-4 sm:p-5 ${p.status === "accepted" ? "border-2 border-brand-700 bg-brand-50" : "border-line-strong"}`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <Link href={`/profissionais/${p.provider_id}`} className="font-semibold text-teal-900 hover:underline">
+                  <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
+                    <Link
+                      href={`/profissionais/${p.provider_id}`}
+                      className="inline-flex min-h-touch items-center text-lead font-semibold text-brand-900 underline"
+                    >
                       {name}
                     </Link>
-                    {provider?.document_status === "verified" ? (
-                      <span className="text-sm font-medium text-teal-800">✓ Verificado</span>
-                    ) : null}
+                    {provider?.document_status === "verified" ? <VerifiedBadge /> : null}
                   </div>
-                  <p className="text-sm text-zinc-600">
-                    {provider?.rating_count
-                      ? `★ ${Number(provider.rating_avg).toLocaleString("pt-BR")} (${provider.rating_count} avaliações)`
-                      : "Novo na plataforma"}
-                    {" · "}
-                    {provider?.jobs_completed ?? 0} serviços feitos
-                  </p>
-                  <p className="text-xl font-bold">{parsed.success ? describePrice(parsed.data) : "—"}</p>
-                  <p className="text-sm text-zinc-700">
+                  <Rating
+                    avg={provider?.rating_count ? Number(provider.rating_avg) : null}
+                    count={provider?.rating_count ?? 0}
+                    jobs={provider?.jobs_completed ?? 0}
+                  />
+                  <p className={price}>{parsed.success ? describePrice(parsed.data) : "—"}</p>
+                  <p className="text-ink-soft">
                     {p.includes_material ? "Inclui material" : "Só mão de obra"}
                     {p.estimated_days ? ` · cerca de ${p.estimated_days} dia(s)` : ""}
                     {p.requires_visit ? " · precisa de visita técnica" : ""}
                   </p>
-                  {p.conditions ? <p className="whitespace-pre-line text-sm text-zinc-600">{p.conditions}</p> : null}
+                  {p.conditions ? <p className="whitespace-pre-line text-ink-soft">{p.conditions}</p> : null}
                   {status === "open" && p.status === "sent" ? (
                     <AcceptButton
                       requestId={requestId}
@@ -236,7 +238,7 @@ async function ClientSide({ supabase, requestId, status }: { supabase: Supabase;
             })}
           </ul>
         ) : (
-          <p className="mt-2 text-zinc-600">
+          <p className="mt-2 text-ink-soft">
             {matched
               ? `Seu pedido foi enviado para ${matched} profissional(is) da região. As propostas aparecem aqui assim que chegarem.`
               : "Ainda não há profissionais disponíveis para este serviço na sua cidade. Seu pedido fica aberto e novos profissionais podem recebê-lo."}
@@ -296,18 +298,18 @@ async function ProviderSide({
     });
     return (
       <section className={`${card} flex flex-col gap-2`} aria-labelledby="minha-proposta">
-        <h2 id="minha-proposta" className="text-lg font-semibold">
+        <h2 id="minha-proposta" className="text-lead font-semibold">
           {mine.status === "declined" ? "O cliente escolheu outra proposta" : "Sua proposta foi enviada"}
         </h2>
-        <p className="text-xl font-bold">{parsed.success ? describePrice(parsed.data) : "—"}</p>
-        <p className="text-sm text-zinc-700">
+        <p className={price}>{parsed.success ? describePrice(parsed.data) : "—"}</p>
+        <p className="text-ink-soft">
           {mine.includes_material ? "Inclui material" : "Só mão de obra"}
           {mine.estimated_days ? ` · cerca de ${mine.estimated_days} dia(s)` : ""}
         </p>
-        {mine.conditions ? <p className="whitespace-pre-line text-sm text-zinc-600">{mine.conditions}</p> : null}
+        {mine.conditions ? <p className="whitespace-pre-line text-ink-soft">{mine.conditions}</p> : null}
         {mine.status === "sent" ? (
           <>
-            <p className="text-zinc-600">Quando o cliente escolher, o contato dele aparece aqui.</p>
+            <p className="text-ink-soft">Quando o cliente escolher, o contato dele aparece aqui.</p>
             <form action={withdrawProposal}>
               <input type="hidden" name="requestId" value={requestId} />
               <input type="hidden" name="proposalId" value={mine.id} />
@@ -323,7 +325,7 @@ async function ProviderSide({
 
   if (status !== "open" || match?.declined_at) {
     return (
-      <p className={`${card} text-zinc-600`}>
+      <p className={`${card} text-ink-soft`}>
         {match?.declined_at ? "Você marcou que não tem interesse neste pedido." : "Este pedido não está mais recebendo propostas."}
       </p>
     );
@@ -332,15 +334,15 @@ async function ProviderSide({
   return (
     <section className={`${card} flex flex-col gap-4`} aria-labelledby="enviar">
       <div>
-        <h2 id="enviar" className="text-lg font-semibold">
+        <h2 id="enviar" className={cardTitle}>
           Enviar proposta
         </h2>
-        <p className="text-zinc-600">Leia os detalhes abaixo antes de definir o preço.</p>
+        <p className="mt-1 text-ink-soft">Leia os detalhes abaixo antes de definir o preço.</p>
       </div>
       <ProposalForm requestId={requestId} />
-      <form action={declineRequest} className="border-t border-zinc-100 pt-4">
+      <form action={declineRequest} className="border-t border-line pt-2">
         <input type="hidden" name="requestId" value={requestId} />
-        <button type="submit" className="text-zinc-600 underline hover:text-zinc-900">
+        <button type="submit" className={btnLink}>
           Não tenho interesse neste pedido
         </button>
       </form>
