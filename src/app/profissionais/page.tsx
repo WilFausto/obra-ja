@@ -4,25 +4,21 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Field } from "@/components/form";
 import { Icon } from "@/components/icons";
-import { AvailabilityBadge, Rating, VerifiedBadge } from "@/components/provider-badges";
+import { ProviderCard } from "@/components/provider-card";
 import { HireModeTabs, Loading, Page, PageHeader } from "@/components/page";
 import {
   btnBlock,
   btnPrimary,
   btnSecondary,
   card,
-  cardAction,
   cardGrid,
-  cardLink,
   cardTitle,
   checkbox,
   checkRow,
   input,
-  meta,
 } from "@/components/ui";
 import { getCatalog, getCities } from "@/lib/data/catalog";
 import { PAGE_SIZE, searchProviders } from "@/lib/data/providers";
-import { PRICING_MODELS } from "@/lib/domain/provider";
 
 export const metadata: Metadata = { title: "Encontre um profissional" };
 
@@ -135,30 +131,7 @@ async function Search({ searchParams }: { searchParams: SearchParams }) {
         <ul className={cardGrid}>
           {items.map((p) => (
             <li key={p.id}>
-              <Link href={`/profissionais/${p.id}`} className={cardLink}>
-                <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-                  <div className="min-w-0">
-                    <h2 className={cardTitle}>{p.businessName || p.name}</h2>
-                    {p.businessName ? <p className={meta}>{p.name}</p> : null}
-                  </div>
-                  {p.verified ? <VerifiedBadge /> : null}
-                </div>
-                <p className="font-semibold text-brand-800">{p.specialties.join(" · ")}</p>
-                <AvailabilityBadge availability={p.availability} note={p.availabilityNote} />
-                <Rating avg={p.ratingAvg} count={p.ratingCount} jobs={p.jobsCompleted} />
-                {p.bio ? <p className="line-clamp-3 text-ink-soft">{p.bio}</p> : null}
-                <p className={`${meta} flex items-start gap-1.5`}>
-                  <Icon name="map-pin" className="mt-0.5 size-5" />
-                  <span>
-                    {[p.baseCity, p.pricingModels.map((m) => PRICING_MODELS.find((x) => x.value === m)?.label).join(", ")]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </span>
-                </p>
-                <span className={cardAction}>
-                  Ver perfil <Icon name="arrow-right" className="size-5" />
-                </span>
-              </Link>
+              <ProviderCard p={p} />
             </li>
           ))}
         </ul>
