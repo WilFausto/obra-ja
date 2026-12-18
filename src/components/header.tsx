@@ -2,11 +2,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/data/session";
 import { signOut } from "@/app/entrar/actions";
+import { container } from "./page";
 
 export function Header() {
   return (
     <header className="border-b border-zinc-200 bg-white">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
+      <div className={`${container} flex h-14 items-center justify-between`}>
         <div className="flex items-center gap-5">
           <Link href="/" className="text-lg font-bold tracking-tight text-teal-800">
             Obra Já

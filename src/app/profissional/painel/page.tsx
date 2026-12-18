@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { btnPrimary, btnSecondary, card } from "@/components/ui";
+import { Page, PageHeader, SectionTitle } from "@/components/page";
+import { btnPrimary, btnSecondary, card, cardGrid, cardLink } from "@/components/ui";
 import { requireUser } from "@/lib/data/session";
 import { JOB_STATUS_LABEL, type JobStatus } from "@/lib/domain/job-status";
 import { createClient } from "@/lib/supabase/server";
@@ -12,11 +13,11 @@ export const metadata: Metadata = { title: "Painel do profissional" };
 
 export default function PainelPage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
+    <Page>
       <Suspense fallback={<p className="text-zinc-500">Carregando painel…</p>}>
         <Painel />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 
@@ -63,17 +64,19 @@ async function Painel() {
 
   return (
     <>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold sm:text-3xl">Olá{user.fullName ? `, ${user.fullName.split(" ")[0]}` : ""}!</h1>
-        <p className="text-zinc-600">
-          {profile?.rating_count
+      <PageHeader
+        eyebrow="Painel do profissional"
+        title={`Olá${user.fullName ? `, ${user.fullName.split(" ")[0]}` : ""}!`}
+        description={`${
+          profile?.rating_count
             ? `Nota ${Number(profile.rating_avg).toLocaleString("pt-BR")} em ${profile.rating_count} avaliações`
-            : "Ainda sem avaliações"}
-          {" · "}
-          {profile?.jobs_completed ?? 0} serviços concluídos
-          {profile?.document_status === "verified" ? " · Documento verificado" : ""}
-        </p>
-      </div>
+            : "Ainda sem avaliações"
+        } · ${profile?.jobs_completed ?? 0} serviços concluídos${profile?.document_status === "verified" ? " · Documento verificado" : ""}`}
+      >
+        <Link href="/profissional/cadastro" className="w-fit text-sm font-medium text-teal-800 hover:underline">
+          Editar meu perfil
+        </Link>
+      </PageHeader>
 
       <section className={`${card} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
         <div>
@@ -96,23 +99,21 @@ async function Painel() {
 
       {jobs && jobs.length > 0 ? (
         <section className="flex flex-col gap-3" aria-labelledby="contratados">
-          <h2 id="contratados" className="text-xl font-semibold">
-            Serviços contratados
-          </h2>
-          <ul className="flex flex-col gap-3">
+          <SectionTitle id="contratados">Serviços contratados</SectionTitle>
+          <ul className={cardGrid}>
             {jobs.map((j) => {
               const r = one(j.service_requests);
               return (
                 <li key={j.id}>
                   <Link
                     href={`/pedidos/${j.request_id}`}
-                    className={`${card} flex flex-col gap-1 border-teal-700 transition hover:bg-teal-50`}
+                    className={`${cardLink} border-teal-700`}
                   >
                     <span className="text-lg font-semibold">{r?.title}</span>
                     <span className="text-sm text-zinc-600">
                       {one(r?.cities)?.name} · {JOB_STATUS_LABEL[j.status as JobStatus] ?? j.status}
                     </span>
-                    <span className="mt-1 font-semibold text-teal-800">Ver contato do cliente →</span>
+                    <span className="mt-auto pt-2 font-semibold text-teal-800">Ver contato do cliente →</span>
                   </Link>
                 </li>
               );
@@ -122,21 +123,19 @@ async function Painel() {
       ) : null}
 
       <section className="flex flex-col gap-3" aria-labelledby="oportunidades">
-        <h2 id="oportunidades" className="text-xl font-semibold">
-          Pedidos para você
-        </h2>
+        <SectionTitle id="oportunidades">Pedidos para você</SectionTitle>
         {open.length === 0 ? (
           <p className={`${card} text-zinc-600`}>
             Nenhum pedido aberto no momento. Quando um cliente da sua região pedir um serviço que você faz, ele aparece
             aqui.
           </p>
         ) : (
-          <ul className="flex flex-col gap-3">
+          <ul className={cardGrid}>
             {open.map((r) => (
               <li key={r.id}>
                 <Link
                   href={`/pedidos/${r.id}`}
-                  className={`${card} flex flex-col gap-1 transition hover:border-teal-700 focus-visible:outline-2 focus-visible:outline-teal-700`}
+                  className={cardLink}
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-sm font-medium text-teal-700">{one(r.service_types)?.name}</span>
@@ -151,7 +150,7 @@ async function Painel() {
                     {one(r.cities)?.name}
                     {r.neighborhood ? `, ${r.neighborhood}` : ""} · aberto até {formatDate(r.expires_at)}
                   </span>
-                  <span className="mt-1 font-semibold text-teal-800">
+                  <span className="mt-auto pt-2 font-semibold text-teal-800">
                     {proposed.has(r.id) ? "Ver minha proposta →" : "Ver detalhes e enviar proposta →"}
                   </span>
                 </Link>
@@ -161,9 +160,6 @@ async function Painel() {
         )}
       </section>
 
-      <Link href="/profissional/cadastro" className="text-center text-teal-800 hover:underline">
-        Editar meu perfil
-      </Link>
     </>
   );
 }

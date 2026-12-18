@@ -6,19 +6,17 @@ import { Suspense } from "react";
 import { getCities, getServiceType } from "@/lib/data/catalog";
 import { getProviderProfile } from "@/lib/data/providers";
 import { RequestForm } from "./request-form";
+import { Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Descreva o serviço" };
 
 export default function NovaSolicitacaoPage({ params, searchParams }: PageProps<"/solicitar/[tipo]">) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-6 px-4 py-8">
-      <Link href="/solicitar" className="text-sm text-teal-800 hover:underline">
-        ← Escolher outro serviço
-      </Link>
+    <Page narrow>
       <Suspense fallback={<p className="text-zinc-500">Carregando perguntas…</p>}>
         <FormLoader params={params} searchParams={searchParams} />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 
@@ -39,13 +37,12 @@ async function FormLoader({ params, searchParams }: Pick<Props, "params" | "sear
 
   return (
     <>
-      <div>
-        <p className="text-sm font-medium text-teal-700">{service.specialtyName}</p>
-        <h1 className="text-2xl font-bold sm:text-3xl">{service.name}</h1>
-        <p className="mt-1 text-zinc-600">
-          Quanto mais detalhes, mais precisas serão as propostas. Leva cerca de 2 minutos.
-        </p>
-      </div>
+      <PageHeader
+        back={provider ? { href: `/profissionais/${provider.id}`, label: "Voltar ao perfil" } : { href: "/solicitar", label: "Escolher outro serviço" }}
+        eyebrow={service.specialtyName}
+        title={service.name}
+        description="Quanto mais detalhes, mais precisas serão as propostas. Leva cerca de 2 minutos."
+      />
       {provider ? (
         <p className="rounded-xl bg-teal-50 px-4 py-3 text-teal-900">
           Pedido direto para <strong>{provider.businessName || provider.name}</strong>. Só este profissional vai ver.{" "}

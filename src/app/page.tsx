@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { btnSecondary, card } from "@/components/ui";
+import { container } from "@/components/page";
 
 const STEPS = [
   {
@@ -18,7 +19,7 @@ const STEPS = [
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-4 py-10 sm:py-16">
+    <main className={`${container} flex flex-1 flex-col gap-12 py-10 sm:py-16`}>
       <section className="flex flex-col gap-4">
         <h1 className="max-w-2xl text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
           Profissionais de obra e manutenção perto de você, no Vale do Itajaí.

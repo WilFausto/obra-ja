@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useState, useTransition } from "react";
-import { btnPrimary, card, input, label } from "@/components/ui";
+import { btnPrimary, card, input, label, cardLegend } from "@/components/ui";
 import type { City } from "@/lib/data/catalog";
 import { validateAnswers, type AnswerErrors, type Question } from "@/lib/domain/questionnaire";
 import { createRequest, type RequestPayload } from "./actions";
@@ -102,7 +102,7 @@ export function RequestForm({ serviceSlug, serviceName, questions, cities, invit
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
       <fieldset className={`${card} flex flex-col gap-6`}>
-        <legend className="sr-only">Perguntas sobre o serviço</legend>
+        <legend className={cardLegend}>Sobre o serviço</legend>
         {questions.map((q) => (
           <QuestionField
             key={q.id}
@@ -115,7 +115,7 @@ export function RequestForm({ serviceSlug, serviceName, questions, cities, invit
       </fieldset>
 
       <fieldset className={`${card} flex flex-col gap-5`}>
-        <legend className="px-1 text-lg font-semibold">Onde e quando</legend>
+        <legend className={cardLegend}>Onde e quando</legend>
         <Field id="cidade" label="Cidade" error={fieldErrors.cityId}>
           <select
             id="cidade"
@@ -152,7 +152,7 @@ export function RequestForm({ serviceSlug, serviceName, questions, cities, invit
       </fieldset>
 
       <fieldset className={`${card} flex flex-col gap-5`}>
-        <legend className="px-1 text-lg font-semibold">Resumo</legend>
+        <legend className={cardLegend}>Resumo</legend>
         <Field id="titulo" label="Título do pedido" error={fieldErrors.title}>
           <input
             id="titulo"

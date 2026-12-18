@@ -6,6 +6,7 @@ import { AvailabilityBadge, formatRating, VerifiedBadge } from "@/components/pro
 import { btnPrimary, btnSecondary, card } from "@/components/ui";
 import { getProviderProfile } from "@/lib/data/providers";
 import { PRICING_MODELS } from "@/lib/domain/provider";
+import { Page, PageHeader } from "@/components/page";
 
 export async function generateMetadata({ params }: PageProps<"/profissionais/[id]">): Promise<Metadata> {
   const { id } = await params;
@@ -15,14 +16,11 @@ export async function generateMetadata({ params }: PageProps<"/profissionais/[id
 
 export default function PerfilProfissionalPage({ params }: PageProps<"/profissionais/[id]">) {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-8">
-      <Link href="/profissionais" className="text-sm text-teal-800 hover:underline">
-        ← Voltar para a busca
-      </Link>
+    <Page narrow>
       <Suspense fallback={<p className="text-zinc-500">Carregando perfil…</p>}>
         <Perfil params={params} />
       </Suspense>
-    </main>
+    </Page>
   );
 }
 
@@ -43,24 +41,18 @@ async function Perfil({ params }: { params: PageProps<"/profissionais/[id]">["pa
 
   return (
     <>
-      <section className="flex flex-col gap-3">
+      <PageHeader
+        back={{ href: "/profissionais", label: "Voltar para a busca" }}
+        eyebrow={p.businessName ? p.name : p.specialties.map((s) => s.name).join(" · ")}
+        title={displayName}
+        description={`${formatRating(p.ratingAvg, p.ratingCount)} · ${p.jobsCompleted} ${p.jobsCompleted === 1 ? "serviço feito" : "serviços feitos"} pela plataforma · Membro desde ${year(p.memberSince)}`}
+      >
         <div className="flex flex-wrap items-center gap-2">
           <AvailabilityBadge availability={p.availability} note={p.availabilityNote} />
           {p.verified ? <VerifiedBadge /> : null}
         </div>
-        <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">{displayName}</h1>
-          {p.businessName ? <p className="text-zinc-600">{p.name}</p> : null}
-        </div>
-        <p className="text-zinc-700">
-          {formatRating(p.ratingAvg, p.ratingCount)}
-          {" · "}
-          {p.jobsCompleted} {p.jobsCompleted === 1 ? "serviço feito" : "serviços feitos"} pela plataforma
-          {" · "}
-          Membro desde {year(p.memberSince)}
-        </p>
-        {p.bio ? <p className="whitespace-pre-line text-zinc-700">{p.bio}</p> : null}
-      </section>
+      </PageHeader>
+      {p.bio ? <p className="whitespace-pre-line text-zinc-700">{p.bio}</p> : null}
 
       <section className={`${card} flex flex-col gap-4`} aria-labelledby="pedir">
         <div>

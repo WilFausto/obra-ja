@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { btnPrimary, card, input, label } from "@/components/ui";
+import { btnPrimary, card, input, label, cardLegend } from "@/components/ui";
 import type { CategorySummary, City } from "@/lib/data/catalog";
 import { PRICING_MODELS, providerProfileSchema, type PricingModel } from "@/lib/domain/provider";
 import { saveProviderProfile } from "../actions";
@@ -81,7 +81,7 @@ export function ProviderForm({
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
       <fieldset className={`${card} flex flex-col gap-3`}>
-        <legend className="px-1 text-lg font-semibold">O que você faz?</legend>
+        <legend className={cardLegend}>O que você faz?</legend>
         {catalog.map((cat) => (
           <div key={cat.id} className="flex flex-col gap-2">
             <p className="text-sm font-semibold text-zinc-500">{cat.name}</p>
@@ -104,7 +104,7 @@ export function ProviderForm({
       </fieldset>
 
       <fieldset className={`${card} flex flex-col gap-3`}>
-        <legend className="px-1 text-lg font-semibold">Em quais cidades você atende?</legend>
+        <legend className={cardLegend}>Em quais cidades você atende?</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {cities.map((c) => (
             <label key={c.id} className={choiceBox}>
@@ -122,7 +122,7 @@ export function ProviderForm({
       </fieldset>
 
       <fieldset className={`${card} flex flex-col gap-3`}>
-        <legend className="px-1 text-lg font-semibold">Como você cobra?</legend>
+        <legend className={cardLegend}>Como você cobra?</legend>
         <div className="grid gap-2">
           {PRICING_MODELS.map((m) => (
             <label key={m.value} className={choiceBox}>
@@ -140,7 +140,7 @@ export function ProviderForm({
       </fieldset>
 
       <fieldset className={`${card} flex flex-col gap-5`}>
-        <legend className="px-1 text-lg font-semibold">Seus dados</legend>
+        <legend className={cardLegend}>Seus dados</legend>
         <div className="flex flex-col gap-2">
           <span className={label}>Você trabalha como</span>
           <div className="grid grid-cols-2 gap-2">

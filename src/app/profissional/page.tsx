@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { btnPrimary, card } from "@/components/ui";
+import { Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Para profissionais" };
 
@@ -13,13 +14,11 @@ const BENEFITS = [
 
 export default function ProfissionalPage() {
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-10">
-      <div className="flex flex-col gap-3">
-        <h1 className="text-3xl font-bold">Receba clientes da sua região</h1>
-        <p className="text-lg text-zinc-600">
-          Cadastro gratuito. Você não paga para receber pedidos nem para enviar propostas.
-        </p>
-      </div>
+    <Page>
+      <PageHeader
+        title="Receba clientes da sua região"
+        description="Cadastro gratuito. Você não paga para receber pedidos nem para enviar propostas."
+      />
       <ul className="grid gap-4 sm:grid-cols-2">
         {BENEFITS.map(([title, text]) => (
           <li key={title} className={card}>
@@ -28,9 +27,9 @@ export default function ProfissionalPage() {
           </li>
         ))}
       </ul>
-      <Link href="/profissional/cadastro" className={btnPrimary}>
+      <Link href="/profissional/cadastro" className={`${btnPrimary} self-start`}>
         Criar meu perfil de profissional
       </Link>
-    </main>
+    </Page>
   );
 }
