@@ -41,6 +41,7 @@ const TEXT_PAIRS: [string, string][] = [
   ["placeholder", "surface"],
   ["white", "brand-700"],
   ["white", "brand-800"],
+  ["white", "brand-950"],
   ["brand-100", "brand-700"],
   ["brand-50", "brand-700"],
   ["brand-800", "brand-50"],
