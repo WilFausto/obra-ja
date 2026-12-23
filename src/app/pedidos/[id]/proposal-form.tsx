@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { btnPrimary, input, label } from "@/components/ui";
+import { Field, Notice } from "@/components/form";
+import { btnPrimary, checkbox, choiceBox, hint, input, label, textarea } from "@/components/ui";
 import { toProposal, type ProposalFormValues } from "@/lib/domain/proposal";
 import { sendProposal } from "./actions";
 
@@ -10,9 +11,6 @@ const KINDS = [
   { value: "estimate", title: "Faixa de preço", text: "Depende de detalhes; informe mínimo e máximo." },
   { value: "after_visit", title: "Só depois de visitar", text: "Precisa ver o local antes de dar preço." },
 ] as const;
-
-const choiceBox =
-  "flex min-h-12 cursor-pointer items-start gap-3 rounded-xl border border-zinc-300 p-3 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50";
 
 export function ProposalForm({ requestId }: { requestId: string }) {
   const [v, setV] = useState<ProposalFormValues>({
@@ -48,128 +46,100 @@ export function ProposalForm({ requestId }: { requestId: string }) {
     });
   }
 
-  const err = (k: string) =>
-    errors[k] ? (
-      <p id={`${k}-erro`} className="mt-1 text-sm text-red-700">
-        {errors[k]}
-      </p>
-    ) : null;
+  const described = (k: string) => (errors[k] ? `${k}-erro` : undefined);
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-2">
-        <legend className={label}>Como você quer cobrar?</legend>
+        <legend className={`${label} mb-2`}>Como você quer cobrar?</legend>
         {KINDS.map((k) => (
-          <label key={k.value} className={choiceBox}>
+          <label key={k.value} className={`${choiceBox} items-start py-3`}>
             <input
               type="radio"
               name="kind"
               value={k.value}
               checked={v.kind === k.value}
               onChange={() => set("kind", k.value)}
-              className="mt-1 size-5 accent-teal-700"
+              className={`${checkbox} mt-0.5`}
             />
             <span>
-              <span className="block font-medium">{k.title}</span>
-              <span className="block text-sm text-zinc-600">{k.text}</span>
+              <span className="block font-semibold">{k.title}</span>
+              <span className={`block ${hint}`}>{k.text}</span>
             </span>
           </label>
         ))}
       </fieldset>
 
       {v.kind !== "after_visit" ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="amount" className={label}>
-              {v.kind === "estimate" ? "Valor mínimo (R$)" : "Valor (R$)"}
-            </label>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field id="amount" label={v.kind === "estimate" ? "Valor mínimo (R$)" : "Valor (R$)"} error={errors.amount}>
             <input
               id="amount"
               inputMode="decimal"
               placeholder="1.500,00"
-              className={`${input} mt-1`}
+              className={input}
               value={v.amount}
               onChange={(e) => set("amount", e.target.value)}
               aria-invalid={!!errors.amount}
-              aria-describedby={errors.amount ? "amount-erro" : undefined}
+              aria-describedby={described("amount")}
             />
-            {err("amount")}
-          </div>
+          </Field>
           {v.kind === "estimate" ? (
-            <div>
-              <label htmlFor="amountMax" className={label}>
-                Valor máximo (R$)
-              </label>
+            <Field id="amountMax" label="Valor máximo (R$)" error={errors.amountMax}>
               <input
                 id="amountMax"
                 inputMode="decimal"
                 placeholder="2.000,00"
-                className={`${input} mt-1`}
+                className={input}
                 value={v.amountMax}
                 onChange={(e) => set("amountMax", e.target.value)}
                 aria-invalid={!!errors.amountMax}
-                aria-describedby={errors.amountMax ? "amountMax-erro" : undefined}
+                aria-describedby={described("amountMax")}
               />
-              {err("amountMax")}
-            </div>
+            </Field>
           ) : null}
         </div>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="days" className={label}>
-            Prazo (dias de trabalho)
-          </label>
-          <input
-            id="days"
-            inputMode="numeric"
-            placeholder="3"
-            className={`${input} mt-1`}
-            value={v.estimatedDays}
-            onChange={(e) => set("estimatedDays", e.target.value.replace(/\D/g, ""))}
-            aria-invalid={!!errors.estimatedDays}
-            aria-describedby={errors.estimatedDays ? "estimatedDays-erro" : undefined}
-          />
-          {err("estimatedDays")}
-        </div>
-        <label className="flex min-h-12 items-center gap-3 self-end">
-          <input
-            type="checkbox"
-            checked={v.includesMaterial}
-            onChange={(e) => set("includesMaterial", e.target.checked)}
-            className="size-5 accent-teal-700"
-          />
-          O valor inclui o material
-        </label>
-      </div>
+      <Field id="days" label="Prazo (dias de trabalho)" error={errors.estimatedDays}>
+        <input
+          id="days"
+          inputMode="numeric"
+          placeholder="3"
+          className={`${input} sm:max-w-60`}
+          value={v.estimatedDays}
+          onChange={(e) => set("estimatedDays", e.target.value.replace(/\D/g, ""))}
+          aria-invalid={!!errors.estimatedDays}
+          aria-describedby={described("estimatedDays")}
+        />
+      </Field>
+      <label className={choiceBox}>
+        <input
+          type="checkbox"
+          checked={v.includesMaterial}
+          onChange={(e) => set("includesMaterial", e.target.checked)}
+          className={checkbox}
+        />
+        O valor inclui o material
+      </label>
 
-      <div>
-        <label htmlFor="conditions" className={label}>
-          Condições e observações <span className="font-normal text-zinc-500">(opcional)</span>
-        </label>
+      <Field id="conditions" label="Condições e observações" optional>
         <textarea
           id="conditions"
           rows={4}
           maxLength={4000}
           placeholder="Ex.: 50% no início e 50% no final. Posso começar na segunda."
-          className={`${input} mt-1 py-3`}
+          className={textarea}
           value={v.conditions}
           onChange={(e) => set("conditions", e.target.value)}
         />
-      </div>
+      </Field>
 
-      {message ? (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">
-          {message}
-        </p>
-      ) : null}
+      {message ? <Notice tone="error">{message}</Notice> : null}
       <button type="submit" className={btnPrimary} disabled={pending}>
         {pending ? "Enviando…" : "Enviar proposta"}
       </button>
-      <p className="text-sm text-zinc-600">
-        O cliente vê sua proposta, sua nota e seu perfil. Seu telefone só aparece se ele aceitar.
-      </p>
+      <p className={hint}>O cliente vê sua proposta, sua nota e seu perfil. Seu telefone só aparece se ele aceitar.</p>
     </form>
   );
 }

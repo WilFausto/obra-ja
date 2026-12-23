@@ -5,7 +5,7 @@ import { getCatalog, getCities } from "@/lib/data/catalog";
 import { requireUser } from "@/lib/data/session";
 import { createClient } from "@/lib/supabase/server";
 import { ProviderForm, type ProviderFormInitial } from "./provider-form";
-import { Page, PageHeader } from "@/components/page";
+import { Loading, Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Perfil de profissional" };
 
@@ -13,7 +13,7 @@ export default function CadastroProfissionalPage() {
   return (
     <Page narrow>
       <PageHeader title="Seu perfil de profissional" description="Leva uns 3 minutos. Você pode mudar tudo depois." />
-      <Suspense fallback={<p className="text-zinc-500">Carregando…</p>}>
+      <Suspense fallback={<Loading>Carregando…</Loading>}>
         <Loader />
       </Suspense>
     </Page>

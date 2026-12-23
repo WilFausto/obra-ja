@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { btnPrimary, card, input, label, cardLegend } from "@/components/ui";
+import { Field, FieldError, Notice } from "@/components/form";
+import { btnPrimary, card, cardLegend, checkbox, choiceBox, input, label, textarea } from "@/components/ui";
 import type { CategorySummary, City } from "@/lib/data/catalog";
 import { PRICING_MODELS, providerProfileSchema, type PricingModel } from "@/lib/domain/provider";
 import { saveProviderProfile } from "../actions";
@@ -25,9 +26,6 @@ const EMPTY: ProviderFormInitial = {
   cityIds: [],
   phone: "",
 };
-
-const choiceBox =
-  "flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-zinc-300 px-4 has-[:checked]:border-teal-700 has-[:checked]:bg-teal-50";
 
 function toggle<T>(list: T[], item: T): T[] {
   return list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
@@ -71,12 +69,7 @@ export function ProviderForm({
     });
   }
 
-  const err = (key: string) =>
-    errors[key] ? (
-      <p role="alert" className="text-sm font-medium text-red-700">
-        {errors[key]}
-      </p>
-    ) : null;
+  const err = (key: string) => <FieldError id={`${key}-erro`}>{errors[key]}</FieldError>;
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-6">
@@ -84,13 +77,13 @@ export function ProviderForm({
         <legend className={cardLegend}>O que você faz?</legend>
         {catalog.map((cat) => (
           <div key={cat.id} className="flex flex-col gap-2">
-            <p className="text-sm font-semibold text-zinc-500">{cat.name}</p>
+            <p className="font-semibold text-ink-soft">{cat.name}</p>
             <div className="grid gap-2 sm:grid-cols-2">
               {cat.specialties.map((s) => (
                 <label key={s.id} className={choiceBox}>
                   <input
                     type="checkbox"
-                    className="h-5 w-5 accent-teal-700"
+                    className={checkbox}
                     checked={form.specialtyIds.includes(s.id)}
                     onChange={() => set("specialtyIds", toggle(form.specialtyIds, s.id))}
                   />
@@ -110,7 +103,7 @@ export function ProviderForm({
             <label key={c.id} className={choiceBox}>
               <input
                 type="checkbox"
-                className="h-5 w-5 accent-teal-700"
+                className={checkbox}
                 checked={form.cityIds.includes(c.id)}
                 onChange={() => set("cityIds", toggle(form.cityIds, c.id))}
               />
@@ -128,7 +121,7 @@ export function ProviderForm({
             <label key={m.value} className={choiceBox}>
               <input
                 type="checkbox"
-                className="h-5 w-5 accent-teal-700"
+                className={checkbox}
                 checked={form.pricingModels.includes(m.value)}
                 onChange={() => set("pricingModels", toggle(form.pricingModels, m.value))}
               />
@@ -141,9 +134,9 @@ export function ProviderForm({
 
       <fieldset className={`${card} flex flex-col gap-5`}>
         <legend className={cardLegend}>Seus dados</legend>
-        <div className="flex flex-col gap-2">
-          <span className={label}>Você trabalha como</span>
-          <div className="grid grid-cols-2 gap-2">
+        <fieldset className="flex flex-col gap-2">
+          <legend className={`${label} mb-2`}>Você trabalha como</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
             {(
               [
                 ["pf", "Autônomo (CPF)"],
@@ -154,7 +147,7 @@ export function ProviderForm({
                 <input
                   type="radio"
                   name="personType"
-                  className="h-5 w-5 accent-teal-700"
+                  className={checkbox}
                   checked={form.personType === value}
                   onChange={() => set("personType", value)}
                 />
@@ -162,11 +155,8 @@ export function ProviderForm({
               </label>
             ))}
           </div>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="businessName" className={label}>
-            Nome profissional ou da empresa (opcional)
-          </label>
+        </fieldset>
+        <Field id="businessName" label="Nome profissional ou da empresa" optional>
           <input
             id="businessName"
             className={input}
@@ -174,12 +164,13 @@ export function ProviderForm({
             value={form.businessName}
             onChange={(e) => set("businessName", e.target.value)}
           />
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="phone" className={label}>
-            WhatsApp
-          </label>
-          <p className="text-sm text-zinc-500">Só é mostrado ao cliente depois que ele aceitar sua proposta.</p>
+        </Field>
+        <Field
+          id="phone"
+          label="WhatsApp (com DDD)"
+          hint="Só é mostrado ao cliente depois que ele aceitar sua proposta."
+          error={errors.phone}
+        >
           <input
             id="phone"
             type="tel"
@@ -191,30 +182,21 @@ export function ProviderForm({
             onChange={(e) => set("phone", e.target.value)}
             aria-invalid={!!errors.phone}
           />
-          {err("phone")}
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="bio" className={label}>
-            Fale um pouco sobre seu trabalho (opcional)
-          </label>
+        </Field>
+        <Field id="bio" label="Fale um pouco sobre seu trabalho" optional error={errors.bio}>
           <textarea
             id="bio"
             rows={4}
             maxLength={2000}
-            className={`${input} py-3`}
+            className={textarea}
             placeholder="Ex.: trabalho com reformas de banheiro há 12 anos, com equipe própria."
             value={form.bio}
             onChange={(e) => set("bio", e.target.value)}
           />
-          {err("bio")}
-        </div>
+        </Field>
       </fieldset>
 
-      {message ? (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-red-800">
-          {message}
-        </p>
-      ) : null}
+      {message ? <Notice tone="error">{message}</Notice> : null}
       <button type="submit" className={btnPrimary} disabled={pending}>
         {pending ? "Salvando…" : initial ? "Salvar alterações" : "Criar meu perfil"}
       </button>

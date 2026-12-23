@@ -5,15 +5,16 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { getCities, getServiceType } from "@/lib/data/catalog";
 import { getProviderProfile } from "@/lib/data/providers";
+import { Notice } from "@/components/form";
 import { RequestForm } from "./request-form";
-import { Page, PageHeader } from "@/components/page";
+import { Loading, Page, PageHeader } from "@/components/page";
 
 export const metadata: Metadata = { title: "Descreva o serviço" };
 
 export default function NovaSolicitacaoPage({ params, searchParams }: PageProps<"/solicitar/[tipo]">) {
   return (
     <Page narrow>
-      <Suspense fallback={<p className="text-zinc-500">Carregando perguntas…</p>}>
+      <Suspense fallback={<Loading>Carregando perguntas…</Loading>}>
         <FormLoader params={params} searchParams={searchParams} />
       </Suspense>
     </Page>
@@ -44,16 +45,18 @@ async function FormLoader({ params, searchParams }: Pick<Props, "params" | "sear
         description="Quanto mais detalhes, mais precisas serão as propostas. Leva cerca de 2 minutos."
       />
       {provider ? (
-        <p className="rounded-xl bg-teal-50 px-4 py-3 text-teal-900">
-          Pedido direto para <strong>{provider.businessName || provider.name}</strong>. Só este profissional vai ver.{" "}
-          <Link href={`/solicitar/${service.slug}`} className="underline">
-            Enviar para todos da região
+        <Notice>
+          <p>
+            Pedido direto para <strong>{provider.businessName || provider.name}</strong>. Só este profissional vai ver.
+          </p>
+          <Link href={`/solicitar/${service.slug}`} className="inline-flex min-h-touch items-center font-semibold underline">
+            Prefiro enviar para todos da região
           </Link>
-        </p>
+        </Notice>
       ) : para ? (
-        <p className="rounded-xl bg-amber-50 px-4 py-3 text-amber-900">
+        <Notice tone="warning">
           Esse profissional não atende este serviço. O pedido vai para todos os profissionais compatíveis da região.
-        </p>
+        </Notice>
       ) : null}
       <RequestForm
         serviceSlug={service.slug}

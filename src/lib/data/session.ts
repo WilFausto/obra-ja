@@ -1,5 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 
 export interface CurrentUser {
@@ -8,8 +9,12 @@ export interface CurrentUser {
   isProvider: boolean;
 }
 
-/** Usuário logado (validado no servidor do Supabase) ou null. */
-export async function getCurrentUser(): Promise<CurrentUser | null> {
+/**
+ * Usuário logado (validado no servidor do Supabase) ou null.
+ * `cache`: o cabeçalho, a barra do celular e a página pedem o usuário na mesma
+ * requisição; assim o Supabase é consultado uma vez só.
+ */
+export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const supabase = await createClient();
   const {
     data: { user },
@@ -25,7 +30,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     fullName: profile?.full_name ?? "",
     isProvider: (roles ?? []).some((r) => r.role === "provider"),
   };
-}
+});
 
 /** Exige login; caso contrário manda para /entrar e volta depois. */
 export async function requireUser(next: string, motivo?: string): Promise<CurrentUser> {

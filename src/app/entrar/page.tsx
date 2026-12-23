@@ -16,7 +16,7 @@ export default function EntrarPage({ searchParams }: PageProps<"/entrar">) {
   return (
     <Page>
       <PageHeader title="Entrar ou criar conta" description="Enviamos um código para o seu e-mail. Não precisa de senha." />
-      <div className={`${card} w-full max-w-md`}>
+      <div className={`${card} w-full max-w-lg`}>
         <Suspense fallback={null}>
           <Form searchParams={searchParams} />
         </Suspense>
@@ -31,7 +31,7 @@ async function Form({ searchParams }: { searchParams: PageProps<"/entrar">["sear
   const reason = typeof sp.motivo === "string" ? REASONS[sp.motivo] : undefined;
   return (
     <div className="flex flex-col gap-4">
-      {reason ? <p className="text-zinc-700">{reason}</p> : null}
+      {reason ? <p className="text-ink-soft">{reason}</p> : null}
       <LoginForm next={next} />
     </div>
   );

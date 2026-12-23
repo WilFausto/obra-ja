@@ -1,5 +1,125 @@
 @import "tailwindcss";
 
+/*
+ * Design system do Obra Já. Documentação: docs/DESIGN_SYSTEM.md
+ *
+ * Regras:
+ * - Só os tokens abaixo existem. As paletas padrão do Tailwind (teal, zinc,
+ *   red...) e a escala de fontes padrão (text-sm, text-lg...) foram removidas
+ *   de propósito, para ninguém usar um tamanho ou uma cor fora do padrão.
+ * - Todo par de texto/fundo daqui tem contraste WCAG AA (4,5:1), conferido
+ *   pelo teste src/components/design-system.test.ts.
+ * - Público com pouca familiaridade com tecnologia: texto base de 18px, nada
+ *   menor que 16px, áreas de toque de no mínimo 48px.
+ */
+@theme {
+  /* ---------- Cores ---------- */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* Marca (verde-petróleo). Para trocar a cor da marca, mude só aqui. */
+  --color-brand-50: #f0fdfa;
+  --color-brand-100: #ccfbf1;
+  --color-brand-200: #99f6e4;
+  --color-brand-600: #0d9488;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e59;
+  --color-brand-900: #134e4a;
+  --color-brand-950: #042f2e;
+
+  /* Texto */
+  --color-ink: #18181b; /* títulos e texto principal */
+  --color-ink-soft: #3f3f46; /* texto de apoio */
+  --color-ink-muted: #52525b; /* informação secundária: o mais claro permitido para texto */
+  --color-placeholder: #71717a; /* exemplo dentro de campos */
+
+  /* Fundos e bordas */
+  --color-canvas: #fafafa; /* fundo da página */
+  --color-surface: #ffffff; /* cartões e campos */
+  --color-surface-muted: #f4f4f5; /* blocos de destaque neutro */
+  --color-surface-sunken: #e4e4e7; /* trilho das abas */
+  --color-line: #e4e4e7; /* borda decorativa (cartões, divisórias) */
+  --color-line-strong: #71717a; /* borda de campos e opções: 3:1 exigido pela WCAG 1.4.11 */
+  --color-focus: #0f766e; /* contorno de foco do teclado */
+
+  /* Estados */
+  --color-success-50: #ecfdf5;
+  --color-success-600: #059669;
+  --color-success-800: #065f46;
+  --color-warning-50: #fffbeb;
+  --color-warning-500: #f59e0b;
+  --color-warning-800: #92400e;
+  --color-warning-900: #78350f;
+  --color-danger-50: #fef2f2;
+  --color-danger-200: #fecaca;
+  --color-danger-700: #b91c1c;
+  --color-danger-800: #991b1b;
+
+  /* ---------- Tipografia ---------- */
+  --text-*: initial;
+  --text-caption: 1rem; /* 16px: o menor tamanho do site */
+  --text-caption--line-height: 1.5;
+  --text-body: 1.125rem; /* 18px: texto normal, campos e botões */
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem; /* 20px: títulos de cartão e introduções */
+  --text-lead--line-height: 1.45;
+  --text-title: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem); /* 22–26px: títulos de seção */
+  --text-title--line-height: 1.3;
+  --text-headline: clamp(1.875rem, 1.5rem + 1.6vw, 2.5rem); /* 30–40px: título da página */
+  --text-headline--line-height: 1.15;
+  --text-display: clamp(2.125rem, 1.6rem + 2.4vw, 3.25rem); /* 34–52px: só a capa */
+  --text-display--line-height: 1.08;
+  /* Única exceção aos 16px: rótulos da barra do celular, sempre abaixo de um ícone de 24px. */
+  --text-nav: 0.875rem;
+  --text-nav--line-height: 1.15;
+
+  /* ---------- Medidas ---------- */
+  --spacing-touch: 3rem; /* 48px: área mínima de toque (links, abas, opções) */
+  --spacing-touch-lg: 3.5rem; /* 56px: botões e campos */
+  --spacing-nav: 4.75rem; /* altura da barra de navegação do celular */
+  --container-page: 64rem; /* largura máxima do conteúdo */
+  --container-reading: 48rem; /* coluna de leitura (formulários e detalhes) */
+  --radius-control: 0.75rem; /* botões, campos, opções */
+  --radius-card: 1rem; /* cartões */
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Um único estilo de foco para tudo (teclado e leitores de tela). */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  /* Telas com pouca animação para quem pede isso no sistema. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Espaço da barra de navegação fixa do celular, incluindo a área do gesto do iPhone. */
+@utility pb-mobile-nav {
+  padding-bottom: calc(var(--spacing-nav) + env(safe-area-inset-bottom));
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
 }

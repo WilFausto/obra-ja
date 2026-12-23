@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { btnPrimary, btnSecondary, input, label } from "@/components/ui";
+import { Field, Notice } from "@/components/form";
+import { btnPrimary, btnSecondary, input } from "@/components/ui";
 import { acceptProposal } from "./actions";
 
 interface Props {
@@ -42,51 +43,44 @@ export function AcceptButton({ requestId, proposalId, providerName, needsName, n
   }
 
   return (
-    <form onSubmit={confirm} className="flex flex-col gap-4 rounded-xl bg-teal-50 p-4" noValidate>
-      <p className="font-medium text-teal-950">
+    <form onSubmit={confirm} className="flex flex-col gap-5 rounded-control bg-brand-50 p-4 sm:p-5" noValidate>
+      <p className="font-semibold text-brand-950">
         Contratar {providerName}? As outras propostas serão recusadas e vocês dois recebem o contato um do outro.
       </p>
       {needsName ? (
-        <div>
-          <label htmlFor={`nome-${proposalId}`} className={label}>
-            Seu nome
-          </label>
+        <Field id={`nome-${proposalId}`} label="Seu nome" error={errors.fullName}>
           <input
             id={`nome-${proposalId}`}
             autoComplete="name"
-            className={`${input} mt-1`}
+            className={input}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
+            aria-invalid={!!errors.fullName}
           />
-          {errors.fullName ? <p className="mt-1 text-sm text-red-700">{errors.fullName}</p> : null}
-        </div>
+        </Field>
       ) : null}
       {needsPhone ? (
-        <div>
-          <label htmlFor={`fone-${proposalId}`} className={label}>
-            Seu WhatsApp (com DDD)
-          </label>
+        <Field
+          id={`fone-${proposalId}`}
+          label="Seu WhatsApp (com DDD)"
+          hint="Só o profissional que você escolher vai ver."
+          error={errors.phone}
+        >
           <input
             id={`fone-${proposalId}`}
             type="tel"
             autoComplete="tel"
             inputMode="tel"
             placeholder="(47) 99999-1234"
-            className={`${input} mt-1`}
+            className={input}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
             aria-invalid={!!errors.phone}
           />
-          {errors.phone ? <p className="mt-1 text-sm text-red-700">{errors.phone}</p> : null}
-          <p className="mt-1 text-sm text-zinc-600">Só o profissional que você escolher vai ver.</p>
-        </div>
+        </Field>
       ) : null}
-      {message ? (
-        <p role="alert" className="text-red-800">
-          {message}
-        </p>
-      ) : null}
-      <div className="flex flex-col gap-2 sm:flex-row">
+      {message ? <Notice tone="error">{message}</Notice> : null}
+      <div className="flex flex-col gap-3 sm:flex-row">
         <button type="submit" className={btnPrimary} disabled={pending}>
           {pending ? "Confirmando…" : "Confirmar contratação"}
         </button>
