@@ -3,7 +3,7 @@
 Este arquivo é a fonte de verdade sobre o estado do projeto. Atualize-o a cada
 etapa concluída. Não dependa do histórico de conversas.
 
-_Última atualização: 17/12/2026_
+_Última atualização: 18/12/2026_
 
 ## O que estamos construindo
 
@@ -38,33 +38,37 @@ Detalhes em [docs/planejamento.md](docs/planejamento.md) e [docs/adr](docs/adr).
 | 14/12 | Login: telefone com código como padrão, Google como opção |
 | 14/12 | Gratuito no lançamento; anúncios e comissão de parceiros previstos no banco, desativados |
 | 17/12 | **Fluxo híbrido:** a entrada principal é "Descreva o serviço e receba orçamentos"; a secundária é "Ver profissionais da região" (busca com filtros). No perfil, "Pedir orçamento a este profissional" usa o mesmo questionário como convite direto |
+| 18/12 | **Design system acessível** (pedido do Wil): texto base de 18px e nada abaixo de 16px, contraste WCAG AA, botões e campos de 56px, ícone sempre com rótulo, celular primeiro com barra de navegação fixa embaixo. Regras em [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) |
 | 17/12 | **Sem calendário por enquanto:** disponibilidade é um status simples (Disponível / Agenda cheia + nota curta), com lembrete periódico para o profissional confirmar. Agenda detalhada só se os dados mostrarem necessidade |
 
 ## Funcionalidades existentes
 
-Branch `fase2/telas-cliente` (PR 2, em teste):
+No `main` (PRs 1, 2, 3 e 5):
 
 - Banco completo: 33 tabelas, RLS, distribuição de pedidos, propostas,
   contratação, andamento, avaliações, denúncias, anúncios (desativados).
-- Funções novas: `create_service_request` (pedido + respostas numa transação),
-  `save_provider_profile`, `set_my_phone`.
 - Telas: início, escolha do serviço (`/solicitar`), questionário guiado
-  (`/solicitar/[tipo]`), login por código (`/entrar`), cadastro do profissional
-  (`/profissional/cadastro`), painel do profissional (`/profissional/painel`),
-  detalhe do pedido (`/pedidos/[id]`).
+  (`/solicitar/[tipo]`), login por código (`/entrar`), cadastro e painel do
+  profissional, busca de profissionais (`/profissionais`), perfil público com
+  pedido direto (`/profissionais/[id]`), meus pedidos (`/pedidos`) e detalhe do
+  pedido com envio, comparação e aceite de propostas (`/pedidos/[id]`).
 - Seed: 14 cidades e 9 tipos de serviço com questionários.
-- Testes do banco com PGlite (`tests/db`).
+- Testes do banco com PGlite (`tests/db`) e de domínio.
 
-Ambiente: projeto Supabase "WilFausto's Project" (West US/Oregon), com as 4
-migrações aplicadas em 14/12.
+Em revisão:
+
+- PR 6: mesmo molde de página em todas as telas.
+- Design system acessível (branch `claude/project-thread-x8rgb2`, inclui os
+  PRs 4 e 6): tokens de cor, fonte e medidas; barra de navegação no celular;
+  ícones com rótulo; formulários padronizados (`Field`, `Notice`); teste
+  automático de contraste e de classes fora do padrão.
 
 ## Funcionalidades pendentes
 
 - Teste de ponta a ponta do PR 2 (cadastro do profissional → pedido do cliente →
   pedido aparece no painel).
-- Envio e comparação de propostas pelo cliente; aceite; andamento; avaliação.
-- Perfil público do profissional + busca com filtros (serviço, cidade,
-  disponível agora, avaliação) + "Pedir orçamento a este profissional".
+- Andamento do serviço e avaliação depois da conclusão.
+- Fotos (Supabase Storage) no pedido e no portfólio.
 - Lembrete periódico de disponibilidade.
 - Login por telefone (SMS) e Google. Hoje o código vai por **e-mail**: SMS tem
   custo recorrente e precisa de aprovação.
@@ -89,11 +93,18 @@ Mobile previsto: React Native + Expo.
 - O projeto Supabase está em West US; para usuários no Brasil, São Paulo
   (sa-east-1) teria latência menor. Avaliar antes do lançamento.
 - Nome "Obra Já" é provisório; CNPJ ainda não existe.
+- As migrações 0500 (busca) e 0600 (aceite com contato) precisam estar
+  aplicadas no Supabase de produção; conferir antes do teste de ponta a ponta.
+- As telas que exigem login (painel, meus pedidos, detalhe do pedido) usam os
+  componentes do design system, mas foram conferidas só no código e nos
+  testes, não em captura de tela com dados reais.
 
 ## Próximas etapas
 
-1. Concluir o teste de ponta a ponta do PR 2 e fazer o merge.
-2. Propostas: o profissional envia, o cliente compara e aceita (fecha o ciclo do pedido).
-3. Perfil público + busca + convite direto (fluxo híbrido aprovado em 17/12).
-4. Lembrete de disponibilidade e agendamento das tarefas periódicas.
-5. Deploy de teste e primeiros profissionais reais em poucas cidades.
+1. Revisar e fazer o merge do PR 6 e do design system; depois, teste de ponta
+   a ponta no celular (cadastro do profissional → pedido → proposta → aceite).
+2. Reforma da tela inicial no estilo de app de delivery (em andamento em outra
+   frente), usando os tokens do design system.
+3. Andamento, avaliação e fotos (Storage).
+4. Lembrete de disponibilidade e agendamento das tarefas periódicas (pg_cron).
+5. Termos de uso/privacidade (LGPD) e painel admin (selo de verificado).

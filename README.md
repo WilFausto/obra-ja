@@ -52,5 +52,15 @@ src/lib/domain/     regras de negócio puras (questionário, proposta, andamento
 src/lib/supabase/   clientes do Supabase para servidor e navegador
 supabase/           migrações e seed
 tests/db/           testes do banco com PGlite
-docs/               planejamento e decisões de arquitetura (ADRs)
+src/components/     design system: tokens em uso, componentes de página, formulário e navegação
+docs/               planejamento, decisões de arquitetura (ADRs) e design system
 ```
+
+## Design system
+
+O público inclui muita gente com pouca familiaridade com tecnologia. Toda tela
+segue [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md): texto de 18px, contraste
+WCAG AA, botões de 56px, ícone sempre com rótulo e celular primeiro. As cores e
+os tamanhos padrão do Tailwind foram removidos do tema. Use os tokens
+(`brand-700`, `text-body`, `min-h-touch`...) e as classes de
+`src/components/ui.ts`. O `pnpm test` reprova classes fora do padrão.
