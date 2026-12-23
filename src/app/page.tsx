@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { chooseCity } from "@/app/actions";
 import { Icon, type IconName } from "@/components/icons";
@@ -185,11 +186,13 @@ function CityLine({ city, cities = [] }: { city: City | null; cities?: City[] })
 }
 
 async function SelectedCityLine() {
+  await connection(); // dados do banco só na hora do acesso, não no build
   const [city, cities] = await Promise.all([getSelectedCity(), getCities()]);
   return <CityLine city={city} cities={cities} />;
 }
 
 async function Categories() {
+  await connection(); // dados do banco só na hora do acesso, não no build
   const [catalog, city] = await Promise.all([getCatalog(), getSelectedCity()]);
   const specialties = catalog.flatMap((c) => c.specialties);
   if (specialties.length === 0) return null;
@@ -216,6 +219,7 @@ async function Categories() {
 }
 
 async function PartnerBanner() {
+  await connection(); // dados do banco só na hora do acesso, não no build
   const city = await getSelectedCity();
   const ad = await getHomeCampaign(city?.id ?? null);
   if (!ad) return null;
@@ -260,6 +264,7 @@ function ProviderRow({ id, title, href, items }: { id: string; title: string; hr
 }
 
 async function ProviderRows() {
+  await connection(); // dados do banco só na hora do acesso, não no build
   const city = await getSelectedCity();
   const where = city ? `em ${city.name}` : "no Vale do Itajaí";
   const cityParam = city ? `&cidade=${city.id}` : "";
